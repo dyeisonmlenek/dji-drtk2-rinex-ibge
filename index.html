@@ -1013,36 +1013,31 @@
       }
     }
 
-
-    /* Aeropixel Theme Polish */
+  
+    /* Tema Aeropixel & Estilo do Modal */
     body {
       background: var(--bg);
       color: var(--text);
     }
-    
     .card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: border-color 0.2s ease;
     }
     .card:hover {
       border-color: rgba(255, 255, 255, 0.15);
     }
-    
     .btn-primary {
       background: var(--primary-gradient) !important;
       color: #0b0b0c !important;
       font-weight: 700 !important;
       border: none !important;
       box-shadow: 0 4px 14px rgba(244, 118, 44, 0.3) !important;
-      transition: all 0.2s ease !important;
     }
     .btn-primary:hover {
       box-shadow: 0 6px 20px rgba(244, 118, 44, 0.45) !important;
       transform: translateY(-1px);
     }
-
-    /* Modal de Configurações */
     .modal-backdrop {
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
@@ -1098,9 +1093,6 @@
       grid-template-columns: 1fr 1fr;
       gap: 0.9rem;
     }
-    .form-group-full {
-      grid-column: span 2;
-    }
     .form-group label {
       display: block;
       font-size: 0.8rem;
@@ -1143,7 +1135,6 @@
 
   <div class="container">
     <header style="width: 100%; max-width: 960px; margin-bottom: 1.25rem;">
-    <!-- Barra Superior de Navegação e Marca Aeropixel -->
     <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 1rem; border-bottom: 1px solid var(--card-border); margin-bottom: 1rem;">
       <div style="display: flex; align-items: center; gap: 0.85rem;">
         <img src="/assets/aeropixel-logo.png" alt="Aeropixel Engenharia" style="height: 32px; object-fit: contain;">
@@ -1157,7 +1148,7 @@
         </div>
       </div>
       <div style="display: flex; align-items: center; gap: 0.6rem;">
-        <button id="btnOpenSettings" style="display: flex; align-items: center; gap: 0.4rem; padding: 0.45rem 0.85rem; font-size: 0.82rem; font-weight: 600; border-radius: 8px; border: 1px solid var(--card-border); background: var(--card-bg); color: #fff; cursor: pointer; transition: all 0.2s ease;">
+        <button id="btnOpenSettings" type="button" onclick="openSettingsModal()" style="display: flex; align-items: center; gap: 0.4rem; padding: 0.45rem 0.85rem; font-size: 0.82rem; font-weight: 600; border-radius: 8px; border: 1px solid var(--card-border); background: var(--card-bg); color: #fff; cursor: pointer; transition: all 0.2s ease;">
           <span>⚙️</span> Configurações
         </button>
         <a href="https://www.aeropixel.com.br" target="_blank" style="text-decoration: none; display: flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.85rem; font-size: 0.82rem; font-weight: 500; border-radius: 8px; border: 1px solid var(--card-border); background: var(--card-bg); color: var(--text-muted); transition: all 0.2s ease;">
@@ -1383,7 +1374,7 @@
           <div>
             <div class="mono-brand-title">AEROPIXEL ENGENHARIA</div>
             <div class="mono-brand-sub">Topografia &bull; Geodésia &bull; Mapeamento Aéreo e Geotecnologias</div>
-            <div class="mono-cred-line" id="monoDispCreds">Responsável Técnico &bull; CREA &bull; INCRA</div>
+            <div class="mono-cred-line" id="monoDispCreds">Responsável Técnico: Dyeison Cesar Mlenek &bull; Eng. Cartógrafo e Agrimensor &bull; CREA 000.000/D &bull; INCRA: XXXX</div>
           </div>
           <div class="mono-header-right">
             <div class="mono-vertex-badge-box">
@@ -1442,7 +1433,7 @@
           </div>
           <div class="mono-field">
             <strong>Arquivo RINEX Processado:</strong>
-            <input type="text" id="mRinexFile" value="BASE3280.26o">
+            <input type="text" id="mRinexFile" value="BASE001.26o">
           </div>
           <div class="mono-field">
             <strong>Responsável Técnico:</strong>
@@ -1618,8 +1609,8 @@
           <div class="mono-signature">
             <div class="mono-sig-line"></div>
             <strong id="mSigName" style="font-size: 9px; color: #0f172a; text-transform: uppercase;">RESPONSÁVEL TÉCNICO</strong><br>
-            <span id="mSigTitleCrea" style="font-size: 7.5px; color: #334155; font-weight: 600;">Engenheiro(a) Agrimensor(a) &bull; CREA</span><br>
-            <span id="mSigAgency" style="font-size: 7px; color: #64748b;">Credenciado INCRA &bull; AEROPIXEL ENGENHARIA</span>
+            <span id="mSigTitleCrea" style="font-size: 7.5px; color: #334155; font-weight: 600;">Engenheiro Cartógrafo e Agrimensor &bull; CREA 000.000/D</span><br>
+            <span id="mSigAgency" style="font-size: 7px; color: #64748b;">Credenciado INCRA: XXXX &bull; AEROPIXEL ENGENHARIA</span>
           </div>
         </div>
       </div>
@@ -1654,17 +1645,20 @@
 
   function applyTechSettingsToUI() {
     const s = getTechSettings();
-    if (s.name && !document.getElementById('observerName').value) {
-      document.getElementById('observerName').value = s.name.toUpperCase();
+    const obsEl = document.getElementById('observerName');
+    if (obsEl && s.name && (!obsEl.value || obsEl.value === 'DYEISON C MLENEK' || obsEl.value === 'RESPONSÁVEL TÉCNICO')) {
+      obsEl.value = s.name.toUpperCase();
     }
-    if (s.company && !document.getElementById('agencyName').value) {
-      document.getElementById('agencyName').value = s.company.toUpperCase();
+    const ageEl = document.getElementById('agencyName');
+    if (ageEl && s.company && (!ageEl.value || ageEl.value === 'AEROPIXEL ENGENHARIA')) {
+      ageEl.value = s.company.toUpperCase();
     }
-    if (s.email && !document.getElementById('ibgeEmail').value) {
-      document.getElementById('ibgeEmail').value = s.email;
+    const emailEl = document.getElementById('ibgeEmail');
+    if (emailEl && s.email && !emailEl.value) {
+      emailEl.value = s.email;
     }
 
-    // Modal fields
+    // Campos do Modal
     if (document.getElementById('cfgTechName')) {
       document.getElementById('cfgTechName').value = s.name;
       document.getElementById('cfgTechTitle').value = s.title;
@@ -1675,62 +1669,59 @@
     }
   }
 
-  // Modal events
-  const settingsModal = document.getElementById('settingsModal');
-  const btnOpenSettings = document.getElementById('btnOpenSettings');
-  const btnCloseSettings = document.getElementById('btnCloseSettings');
-  const btnSaveSettings = document.getElementById('btnSaveSettings');
-  const btnResetSettings = document.getElementById('btnResetSettings');
+  function openSettingsModal() {
+    applyTechSettingsToUI();
+    const modal = document.getElementById('settingsModal');
+    if (modal) {
+      modal.style.display = 'flex';
+    }
+  }
 
-  if (btnOpenSettings) {
-    btnOpenSettings.addEventListener('click', () => {
+  function closeSettingsModal() {
+    const modal = document.getElementById('settingsModal');
+    if (modal) {
+      modal.style.display = 'none';
+    }
+  }
+
+  function handleSaveSettings() {
+    const name = document.getElementById('cfgTechName').value.trim();
+    const title = document.getElementById('cfgTechTitle').value.trim();
+    const crea = document.getElementById('cfgTechCrea').value.trim();
+    const incra = document.getElementById('cfgTechIncra').value.trim();
+    const company = document.getElementById('cfgTechCompany').value.trim();
+    const email = document.getElementById('cfgTechEmail').value.trim();
+    
+    saveTechSettings({ name, title, crea, incra, company, email });
+
+    // Atualiza imediatamente os campos visíveis
+    if (name && document.getElementById('observerName')) document.getElementById('observerName').value = name.toUpperCase();
+    if (company && document.getElementById('agencyName')) document.getElementById('agencyName').value = company.toUpperCase();
+    if (email && document.getElementById('ibgeEmail')) document.getElementById('ibgeEmail').value = email;
+
+    closeSettingsModal();
+    if (typeof populateMonografia === 'function') {
+      populateMonografia();
+    }
+    alert('✅ Configurações salvas com sucesso!');
+  }
+
+  function handleResetSettings() {
+    if (confirm('Deseja redefinir as configurações para o padrão?')) {
+      localStorage.removeItem('tech_name');
+      localStorage.removeItem('tech_title');
+      localStorage.removeItem('tech_crea');
+      localStorage.removeItem('tech_incra');
+      localStorage.removeItem('tech_company');
+      localStorage.removeItem('tech_email');
       applyTechSettingsToUI();
-      settingsModal.style.display = 'flex';
-    });
-  }
-  if (btnCloseSettings) {
-    btnCloseSettings.addEventListener('click', () => {
-      settingsModal.style.display = 'none';
-    });
-  }
-  if (btnSaveSettings) {
-    btnSaveSettings.addEventListener('click', () => {
-      saveTechSettings({
-        name: document.getElementById('cfgTechName').value.trim(),
-        title: document.getElementById('cfgTechTitle').value.trim(),
-        crea: document.getElementById('cfgTechCrea').value.trim(),
-        incra: document.getElementById('cfgTechIncra').value.trim(),
-        company: document.getElementById('cfgTechCompany').value.trim(),
-        email: document.getElementById('cfgTechEmail').value.trim()
-      });
-      settingsModal.style.display = 'none';
       if (typeof populateMonografia === 'function') {
         populateMonografia();
       }
-      alert('Configurações do Profissional salvas com sucesso!');
-    });
-  }
-  if (btnResetSettings) {
-    btnResetSettings.addEventListener('click', () => {
-      if (confirm('Deseja redefinir as configurações para o padrão?')) {
-        localStorage.removeItem('tech_name');
-        localStorage.removeItem('tech_title');
-        localStorage.removeItem('tech_crea');
-        localStorage.removeItem('tech_incra');
-        localStorage.removeItem('tech_company');
-        localStorage.removeItem('tech_email');
-        applyTechSettingsToUI();
-        alert('Configurações redefinidas.');
-      }
-    });
-  }
-  window.addEventListener('click', (e) => {
-    if (e.target === settingsModal) {
-      settingsModal.style.display = 'none';
+      alert('Configurações redefinidas.');
     }
-  });
+  }
 
-  // Apply on startup
   window.addEventListener('DOMContentLoaded', applyTechSettingsToUI);
 
                 // Elementos da Página Principal
@@ -2023,7 +2014,7 @@
                       convbin_path: convbinInput.value.trim(),
                       marker_name: document.getElementById('markerName').value.trim() || 'BASE',
                       marker_no: document.getElementById('markerNo').value.trim() || '0001',
-                      observer: document.getElementById('observerName').value.trim() || document.getElementById('observerName').value.trim() || 'RESPONSAVEL',
+                      observer: document.getElementById('observerName').value.trim() || 'DYEISON C MLENEK',
                       agency: document.getElementById('agencyName').value.trim() || 'AEROPIXEL ENGENHARIA',
                       force_source: chosenSource
                     };
@@ -2073,7 +2064,7 @@
                       convbin_path: convbinInput.value.trim(),
                       marker_name: document.getElementById('markerName').value.trim() || 'BASE',
                       marker_no: document.getElementById('markerNo').value.trim() || '0001',
-                      observer: document.getElementById('observerName').value.trim() || document.getElementById('observerName').value.trim() || 'RESPONSAVEL',
+                      observer: document.getElementById('observerName').value.trim() || 'DYEISON C MLENEK',
                       agency: document.getElementById('agencyName').value.trim() || 'AEROPIXEL ENGENHARIA',
                       force_source: chosenSource
                     };
@@ -2101,7 +2092,7 @@
                       antenna_type: document.getElementById('ibgeAntenna').value,
                       antenna_height: document.getElementById('ibgeHeight').value.trim() || '1.819',
                       alter_height: document.getElementById('ibgeAlterHeight').checked,
-                      email: document.getElementById('ibgeEmail').value.trim() || document.getElementById('ibgeEmail').value.trim() || ''
+                      email: document.getElementById('ibgeEmail').value.trim() || 'dyeison.mlenek@hotmail.com'
                     };
 
                     const pppRes = await fetch('/api/process-ibge', {
@@ -2300,7 +2291,7 @@
                   const latDec = dmsToDecimal(c.LAT).toFixed(8);
                   const lonDec = dmsToDecimal(c.LON).toFixed(8);
                   const marker = document.getElementById('markerName').value.trim() || 'BASE';
-                  const obs = document.getElementById('observerName').value.trim() || document.getElementById('observerName').value.trim() || 'RESPONSAVEL';
+                  const obs = document.getElementById('observerName').value.trim() || 'DYEISON C MLENEK';
                   const age = document.getElementById('agencyName').value.trim() || 'AEROPIXEL ENGENHARIA';
 
                   const summaryText = [
@@ -2538,7 +2529,7 @@ function populateMonografia() {
   document.getElementById('mMarker').value = marker;
   document.getElementById('monoDispMarker').textContent = marker;
   document.getElementById('mRinexFile').value = rinexName;
-  
+
   const techCreds = [
     techName,
     tech.title,
@@ -2549,11 +2540,11 @@ function populateMonografia() {
   document.getElementById('mResponsavel').value = techCreds;
   document.getElementById('mEmpresa').value = company;
   document.getElementById('mSigName').textContent = techName.toUpperCase();
-  
+
   const sigCreds = [tech.title, tech.crea].filter(Boolean).join(' • ');
   const mSigTitleCrea = document.getElementById('mSigTitleCrea');
   if (mSigTitleCrea) mSigTitleCrea.textContent = sigCreds || 'Responsável Técnico';
-  
+
   const sigAgency = [tech.incra ? `Credenciado INCRA: ${tech.incra}` : '', company].filter(Boolean).join(' • ');
   document.getElementById('mSigAgency').textContent = sigAgency;
 
@@ -2572,7 +2563,7 @@ function populateMonografia() {
   document.getElementById('mNumSerie').value = 'DJI D-RTK 2 High-Precision GNSS';
   document.getElementById('mElevMask').value = c.MASCARA || '10°';
 
-  // Nome do projeto / localidade (extrai automaticamente do nome da pasta)
+  // Nome do projeto / localidade (extraído automaticamente da pasta selecionada)
   const folderPath = currentResultsFolder || folderInput.value.trim();
   if (folderPath) {
     const cleanPath = folderPath.replace(/\\/g, '/').replace(/\/+$/, '');
@@ -2580,8 +2571,6 @@ function populateMonografia() {
     if (parts.length > 0) {
       document.getElementById('mLocal').value = parts[parts.length - 1];
     }
-  } else if (!document.getElementById('mLocal').value) {
-    document.getElementById('mLocal').value = 'Levantamento GNSS Georreferenciado';
   }
 
   // Horários do Rastreio
@@ -2785,173 +2774,10 @@ if (btnSaveMonografia) {
       .a4-document { box-shadow: none; padding: 0; width: 100%; }
       @page { size: A4 portrait; margin: 3mm 5mm; }
     }
-
-    /* Aeropixel Theme Polish */
-    body {
-      background: var(--bg);
-      color: var(--text);
-    }
-    
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .card:hover {
-      border-color: rgba(255, 255, 255, 0.15);
-    }
-    
-    .btn-primary {
-      background: var(--primary-gradient) !important;
-      color: #0b0b0c !important;
-      font-weight: 700 !important;
-      border: none !important;
-      box-shadow: 0 4px 14px rgba(244, 118, 44, 0.3) !important;
-      transition: all 0.2s ease !important;
-    }
-    .btn-primary:hover {
-      box-shadow: 0 6px 20px rgba(244, 118, 44, 0.45) !important;
-      transform: translateY(-1px);
-    }
-
-    /* Modal de Configurações */
-    .modal-backdrop {
-      position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(4px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 99999;
-      animation: fadeIn 0.2s ease;
-    }
-    .modal-dialog {
-      background: #161618;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 14px;
-      width: 95%;
-      max-width: 580px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
-      overflow: hidden;
-    }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1.1rem 1.4rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      background: #111113;
-    }
-    .btn-close {
-      background: none;
-      border: none;
-      color: #94a3b8;
-      font-size: 1.5rem;
-      cursor: pointer;
-      line-height: 1;
-    }
-    .btn-close:hover { color: #fff; }
-    .modal-body {
-      padding: 1.4rem;
-      max-height: 75vh;
-      overflow-y: auto;
-    }
-    .modal-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1rem 1.4rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      background: #111113;
-    }
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.9rem;
-    }
-    .form-group-full {
-      grid-column: span 2;
-    }
-    .form-group label {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #cbd5e1;
-      margin-bottom: 0.35rem;
-    }
-    .form-group input {
-      width: 100%;
-      background: #0e0e10;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 8px;
-      padding: 0.6rem 0.75rem;
-      color: #fff;
-      font-size: 0.85rem;
-    }
-    .form-group input:focus {
-      outline: none;
-      border-color: #f4762c;
-      box-shadow: 0 0 0 2px rgba(244, 118, 44, 0.2);
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
   </style>
 </head>
 <body>
   ${docClone.outerHTML}
-
-  <!-- Modal de Configurações do Profissional -->
-  <div id="settingsModal" class="modal-backdrop" style="display: none;">
-    <div class="modal-dialog">
-      <div class="modal-header">
-        <div style="display: flex; align-items: center; gap: 0.5rem;">
-          <span style="font-size: 1.2rem;">⚙️</span>
-          <h3 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.15rem; color: #fff; margin: 0;">Configurações do Responsável Técnico</h3>
-        </div>
-        <button id="btnCloseSettings" class="btn-close">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.1rem; line-height: 1.4;">
-          Estes dados ficam salvos de forma segura no seu navegador (<strong>localStorage</strong>) e preenchem automaticamente os cabeçalhos RINEX, requisições do IBGE-PPP e a Monografia A4 Oficial.
-        </p>
-        <div class="form-grid">
-          <div class="form-group">
-            <label>Nome do Responsável Técnico:</label>
-            <input type="text" id="cfgTechName" placeholder="Ex: Eng. João da Silva">
-          </div>
-          <div class="form-group">
-            <label>Título Profissional:</label>
-            <input type="text" id="cfgTechTitle" placeholder="Ex: Eng. Cartógrafo e Agrimensor">
-          </div>
-          <div class="form-group">
-            <label>Registro CREA / CAU:</label>
-            <input type="text" id="cfgTechCrea" placeholder="Ex: CREA-PR 000.000/D">
-          </div>
-          <div class="form-group">
-            <label>Código Credenciado INCRA:</label>
-            <input type="text" id="cfgTechIncra" placeholder="Ex: ABCD">
-          </div>
-          <div class="form-group">
-            <label>Empresa / Agência Executora:</label>
-            <input type="text" id="cfgTechCompany" placeholder="Ex: Aeropixel Engenharia">
-          </div>
-          <div class="form-group">
-            <label>E-mail Padrão para IBGE-PPP:</label>
-            <input type="email" id="cfgTechEmail" placeholder="seu-email@dominio.com.br">
-          </div>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button id="btnResetSettings" type="button" style="padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid var(--card-border); background: transparent; color: var(--text-muted); font-size: 0.82rem; cursor: pointer;">Restaurar Padrão</button>
-        <button id="btnSaveSettings" type="button" class="btn-primary" style="padding: 0.55rem 1.3rem; border-radius: 8px; font-size: 0.85rem; cursor: pointer;">Salvar Configurações</button>
-      </div>
-    </div>
-  </div>
-
 </body>
 </html>`;
 
@@ -3020,14 +2846,14 @@ init();
 </script>
 
   <!-- Modal de Configurações do Profissional -->
-  <div id="settingsModal" class="modal-backdrop" style="display: none;">
+  <div id="settingsModal" class="modal-backdrop" style="display: none;" onclick="if(event.target === this) closeSettingsModal()">
     <div class="modal-dialog">
       <div class="modal-header">
         <div style="display: flex; align-items: center; gap: 0.5rem;">
           <span style="font-size: 1.2rem;">⚙️</span>
           <h3 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.15rem; color: #fff; margin: 0;">Configurações do Responsável Técnico</h3>
         </div>
-        <button id="btnCloseSettings" class="btn-close">&times;</button>
+        <button type="button" onclick="closeSettingsModal()" class="btn-close">&times;</button>
       </div>
       <div class="modal-body">
         <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.1rem; line-height: 1.4;">
@@ -3036,7 +2862,7 @@ init();
         <div class="form-grid">
           <div class="form-group">
             <label>Nome do Responsável Técnico:</label>
-            <input type="text" id="cfgTechName" placeholder="Ex: Eng. João da Silva">
+            <input type="text" id="cfgTechName" placeholder="Ex: Dyeison Cesar Mlenek">
           </div>
           <div class="form-group">
             <label>Título Profissional:</label>
@@ -3044,11 +2870,11 @@ init();
           </div>
           <div class="form-group">
             <label>Registro CREA / CAU:</label>
-            <input type="text" id="cfgTechCrea" placeholder="Ex: CREA-PR 000.000/D">
+            <input type="text" id="cfgTechCrea" placeholder="Ex: CREA 000.000/D">
           </div>
           <div class="form-group">
             <label>Código Credenciado INCRA:</label>
-            <input type="text" id="cfgTechIncra" placeholder="Ex: ABCD">
+            <input type="text" id="cfgTechIncra" placeholder="Ex: XXXX">
           </div>
           <div class="form-group">
             <label>Empresa / Agência Executora:</label>
@@ -3061,8 +2887,8 @@ init();
         </div>
       </div>
       <div class="modal-footer">
-        <button id="btnResetSettings" type="button" style="padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid var(--card-border); background: transparent; color: var(--text-muted); font-size: 0.82rem; cursor: pointer;">Restaurar Padrão</button>
-        <button id="btnSaveSettings" type="button" class="btn-primary" style="padding: 0.55rem 1.3rem; border-radius: 8px; font-size: 0.85rem; cursor: pointer;">Salvar Configurações</button>
+        <button type="button" onclick="handleResetSettings()" style="padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid var(--card-border); background: transparent; color: var(--text-muted); font-size: 0.82rem; cursor: pointer;">Restaurar Padrão</button>
+        <button type="button" onclick="handleSaveSettings()" class="btn-primary" style="padding: 0.55rem 1.3rem; border-radius: 8px; font-size: 0.85rem; cursor: pointer;">Salvar Configurações</button>
       </div>
     </div>
   </div>
