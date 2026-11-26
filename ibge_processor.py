@@ -13,7 +13,7 @@ def process_ibge_ppp(
     antenna_height="1.819",
     alter_height=True,
     email="",
-    headless=False,
+    headless=True,
     log_callback=None
 ):
     def log(msg):
@@ -29,15 +29,18 @@ def process_ibge_ppp(
         raise ValueError("Por favor, informe um endereço de e-mail válido para o processamento no IBGE-PPP.")
 
     os.makedirs(output_dir, exist_ok=True)
-    log(f"Iniciando navegador Chrome para processamento no IBGE-PPP...")
+    log("Iniciando motor de automação em segundo plano para o IBGE-PPP...")
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(channel="chrome", headless=headless)
+        try:
+            browser = p.chromium.launch(channel="chrome", headless=headless)
+        except Exception:
+            browser = p.chromium.launch(headless=headless)
         context = browser.new_context(accept_downloads=True)
         page = context.new_page()
 
         log("Acessando página do IBGE-PPP...")
-        page.goto(IBGE_URL, wait_until="networkidle", timeout=60000)
+        page.goto(IBGE_URL, wait_until="domcontentloaded", timeout=60000)
 
         log("Preenchendo formulário do IBGE-PPP...")
         page.wait_for_selector("#pppForm", timeout=15000)

@@ -735,7 +735,7 @@ class RequestHandler(BaseHTTPRequestHandler):
                     antenna_height=antenna_height,
                     alter_height=alter_height,
                     email=email,
-                    headless=False,
+                    headless=True,
                     log_callback=log_collector
                 )
                 result["logs"] = logs
