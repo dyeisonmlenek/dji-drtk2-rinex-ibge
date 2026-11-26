@@ -895,14 +895,17 @@
       box-sizing: border-box;
       border: 1px solid #cbd5e1;
       border-radius: 3px;
-      padding: 2px 4px;
+      padding: 4px 6px;
       font-size: 7.5px;
       font-family: inherit;
       color: #0f172a;
       resize: vertical;
-      min-height: 20px;
+      min-height: 32px;
+      height: auto;
+      overflow: hidden;
       background: #f8fafc;
-      line-height: 1.25;
+      line-height: 1.35;
+      transition: height 0.15s ease;
     }
 
     .mono-footer {
@@ -1505,13 +1508,10 @@
         <!-- Cabeçalho -->
         <!-- Cabeçalho Oficial do Vértice -->
         <div class="mono-header-clean">
-          <div class="mono-main-title-wrap">
-            <div class="mono-main-title">MONOGRAFIA DE VÉRTICE GEODÉSICO DE PRECISÃO &bull; SIRGAS2000</div>
-            <div class="mono-standard-subtitle">REDE DE REFERÊNCIA CADASTRAL MUNICIPAL &bull; ABNT NBR 14166 / INCRA / IBGE</div>
-          </div>
+          <div class="mono-main-title">MONOGRAFIA DE VÉRTICE GEODÉSICO</div>
           <div class="mono-vertex-badge-box">
-            <div class="mono-vertex-lbl">VÉRTICE GEODÉSICO:</div>
-            <div class="mono-vertex-name" id="monoDispMarker">BASE</div>
+            <span class="mono-vertex-lbl">VÉRTICE GEODÉSICO:</span>
+            <span class="mono-vertex-name" id="monoDispMarker">BASE</span>
           </div>
         </div>
 
@@ -2498,6 +2498,7 @@ if (btnOpenMonografia) {
   btnOpenMonografia.addEventListener('click', async () => {
     try {
       populateMonografia();
+      const mItin = document.getElementById('mItinerario'); if (mItin) autoResizeTextarea(mItin);
     } catch (err) {
       console.error('Erro em populateMonografia:', err);
     }
@@ -2531,6 +2532,20 @@ if (btnRefreshMeta) {
 }
 
 // Atualiza o display do Marco em tempo real ao digitar
+
+  // Auto-redimensionamento responsivo do campo de Itinerário
+  function autoResizeTextarea(el) {
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = (el.scrollHeight + 2) + 'px';
+  }
+
+  const mItinEl = document.getElementById('mItinerario');
+  if (mItinEl) {
+    mItinEl.addEventListener('input', () => autoResizeTextarea(mItinEl));
+    window.addEventListener('resize', () => autoResizeTextarea(mItinEl));
+  }
+
 const inpMarker = document.getElementById('mMarker');
 if (inpMarker) {
   inpMarker.addEventListener('input', (e) => {
@@ -2889,9 +2904,8 @@ if (btnSaveMonografia) {
     body { background: #f1f5f9; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 20px; display: flex; justify-content: center; }
     .a4-document { background: #fff; width: 210mm; min-height: 297mm; padding: 6px 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); font-size: 8px; line-height: 1.25; color: #0f172a; }
     .mono-header-clean { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0f2942; padding-bottom: 3px; margin-bottom: 4px; }
-    .mono-main-title-wrap { display: flex; flex-direction: column; gap: 1px; }
-    .mono-standard-subtitle { font-size: 7px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.03em; }
-    .mono-vertex-badge-box { background: #f1f5f9; border: 1.5px solid #cbd5e1; border-radius: 5px; padding: 3px 8px; text-align: right; }
+    .mono-header-clean .mono-main-title { font-size: 12px; font-weight: 800; color: #0f2942; text-transform: uppercase; margin: 0; padding: 0; }
+    .mono-vertex-badge-box { background: #f1f5f9; border: 1.5px solid #cbd5e1; border-radius: 4px; padding: 2px 7px; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
     .mono-vertex-lbl { font-size: 7.5px; font-weight: 700; color: #475569; }
     .mono-vertex-name { font-size: 14px; font-weight: 900; color: #0f2942; }
     .mono-qr-box-map { position: absolute; bottom: 8px; right: 8px; background: #ffffff; border: 1.5px solid #0f172a; border-radius: 4px; padding: 2px; display: flex; flex-direction: column; align-items: center; text-decoration: none; z-index: 10; }
