@@ -789,7 +789,7 @@
     }
 
     .photo-box-map {
-      height: 200px;
+      height: 260px;
       border: 1px solid #cbd5e1;
     }
 
@@ -1354,7 +1354,7 @@
     <div class="modal-container">
       <div class="modal-toolbar">
         <div style="font-weight: 700; color: #fff; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem;">
-          <span>📜 Monografia de Vértice Geodésico &bull; AEROPIXEL ENGENHARIA</span>
+          <span>📜 Monografia de Vértice Geodésico de Precisão (SIRGAS2000)</span>
         </div>
         <div class="toolbar-actions">
           <label class="toolbar-chk" title="Não exibe molduras pontilhadas vazias caso nenhuma foto seja anexada">
@@ -1372,9 +1372,9 @@
         <!-- Cabeçalho -->
         <div class="mono-header">
           <div>
-            <div class="mono-brand-title">AEROPIXEL ENGENHARIA</div>
-            <div class="mono-brand-sub">Topografia &bull; Geodésia &bull; Mapeamento Aéreo e Geotecnologias</div>
-            <div class="mono-cred-line" id="monoDispCreds">Responsável Técnico: Responsável Técnico &bull; Engenheiro(a) Agrimensor(a) &bull; CREA 000.000/D &bull; INCRA: XXXX</div>
+            <div class="mono-brand-title" id="monoDispCompany">EMPRESA / AGÊNCIA EXECUTORA</div>
+            <div class="mono-brand-sub" id="monoDispSub">Topografia &bull; Geodésia &bull; Mapeamento e Geotecnologias</div>
+            <div class="mono-cred-line" id="monoDispCreds">Responsável Técnico &bull; CREA &bull; INCRA</div>
           </div>
           <div class="mono-header-right">
             <div class="mono-vertex-badge-box">
@@ -1610,7 +1610,7 @@
             <div class="mono-sig-line"></div>
             <strong id="mSigName" style="font-size: 9px; color: #0f172a; text-transform: uppercase;">RESPONSÁVEL TÉCNICO</strong><br>
             <span id="mSigTitleCrea" style="font-size: 7.5px; color: #334155; font-weight: 600;">Engenheiro(a) Agrimensor(a) &bull; CREA 000.000/D</span><br>
-            <span id="mSigAgency" style="font-size: 7px; color: #64748b;">Credenciado INCRA: XXXX &bull; AEROPIXEL ENGENHARIA</span>
+            <span id="mSigAgency" style="font-size: 7px; color: #64748b;">Credenciado INCRA &bull; EMPRESA / AGÊNCIA EXECUTORA</span>
           </div>
         </div>
       </div>
@@ -1720,6 +1720,33 @@
       }
       alert('Configurações redefinidas.');
     }
+  }
+
+  
+  // Sincronização em tempo real dos campos de empresa e responsável com a Monografia
+  const mEmpresaInput = document.getElementById('mEmpresa');
+  if (mEmpresaInput) {
+    mEmpresaInput.addEventListener('input', () => {
+      const val = (mEmpresaInput.value.trim() || 'EMPRESA / AGÊNCIA EXECUTORA').toUpperCase();
+      const monoDispCompany = document.getElementById('monoDispCompany');
+      if (monoDispCompany) monoDispCompany.textContent = val;
+      const mSigAgency = document.getElementById('mSigAgency');
+      if (mSigAgency) {
+        const s = getTechSettings();
+        mSigAgency.textContent = [s.incra ? `Credenciado INCRA: ${s.incra}` : '', val].filter(Boolean).join(' • ');
+      }
+    });
+  }
+
+  const agencyNameInput = document.getElementById('agencyName');
+  if (agencyNameInput) {
+    agencyNameInput.addEventListener('input', () => {
+      const val = agencyNameInput.value.trim().toUpperCase() || 'EMPRESA / AGÊNCIA EXECUTORA';
+      const monoDispCompany = document.getElementById('monoDispCompany');
+      if (monoDispCompany) monoDispCompany.textContent = val;
+      const mEmp = document.getElementById('mEmpresa');
+      if (mEmp) mEmp.value = val;
+    });
   }
 
   window.addEventListener('DOMContentLoaded', applyTechSettingsToUI);
@@ -2296,7 +2323,7 @@
 
                   const summaryText = [
                     `=======================================================`,
-                    `   AEROPIXEL ENGENHARIA &bull; COORDENADAS OFICIAIS IBGE-PPP`,
+                    `   ${age.toUpperCase()} • COORDENADAS OFICIAIS IBGE-PPP`,
                     `=======================================================`,
                     `Vértice / Marco: ${marker}`,
                     `Sistema Geodésico: SIRGAS2000 (Época 2000.4)`,
@@ -2528,6 +2555,7 @@ function populateMonografia() {
   // Identificação e Cabeçalho
   document.getElementById('mMarker').value = marker;
   document.getElementById('monoDispMarker').textContent = marker;
+  if (document.getElementById('monoDispCompany')) document.getElementById('monoDispCompany').textContent = company.toUpperCase();
   document.getElementById('mRinexFile').value = rinexName;
 
   const techCreds = [
@@ -2755,7 +2783,7 @@ if (btnSaveMonografia) {
     .photo-card { border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px; background: #f8fafc; display: flex; flex-direction: column; align-items: center; }
     .photo-card-full { width: 100%; margin-top: 2px; }
     .photo-box { width: 100%; height: 260px; border: 1.5px solid #cbd5e1; border-radius: 3px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #fff; }
-    .photo-box-map { height: 200px; }
+    .photo-box-map { height: 260px; }
     .photo-box img { width: 100%; height: 100%; object-fit: cover; }
     .photo-caption { font-size: 7.5px; font-weight: 600; color: #475569; margin-top: 2px; text-align: center; line-height: 1.2; }
     .mono-table { width: 100%; border-collapse: collapse; font-size: 7.5px; margin-top: 1.5px; }
