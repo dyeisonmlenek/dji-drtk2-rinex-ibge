@@ -1,5 +1,6 @@
 bin/convbin.exe
 RESULTADOS_PPP/
+config.json
 __pycache__/
 *.pyc
 .venv/
