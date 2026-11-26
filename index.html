@@ -2496,10 +2496,20 @@ if (chkHideEmptyPhotos) {
 
 if (btnOpenMonografia) {
   btnOpenMonografia.addEventListener('click', async () => {
-    populateMonografia();
-    monografiaModal.style.display = 'block';
+    try {
+      populateMonografia();
+    } catch (err) {
+      console.error('Erro em populateMonografia:', err);
+    }
+    if (monografiaModal) {
+      monografiaModal.style.display = 'block';
+    }
     document.body.style.overflow = 'hidden';
-    await loadMonografiaMetadata();
+    try {
+      await loadMonografiaMetadata();
+    } catch (err) {
+      console.error('Erro em loadMonografiaMetadata:', err);
+    }
   });
 }
 
@@ -2664,17 +2674,26 @@ function formatSurveyTiming(inicio, fim) {
 
 function populateMonografia() {
   const c = lastCoordinates || {};
-  const marker = document.getElementById('markerName').value.trim() || c.MARCO || 'BASE';
+  const marker = (document.getElementById('markerName') ? document.getElementById('markerName').value.trim() : '') || c.MARCO || 'BASE';
   const tech = getTechSettings();
-  const techName = tech.name || document.getElementById('observerName').value.trim() || 'RESPONSÁVEL TÉCNICO';
-  const company = tech.company || document.getElementById('agencyName').value.trim() || 'EMPRESA DE ENGENHARIA';
+  const techName = tech.name || (document.getElementById('observerName') ? document.getElementById('observerName').value.trim() : '') || 'RESPONSÁVEL TÉCNICO';
+  const company = tech.company || (document.getElementById('agencyName') ? document.getElementById('agencyName').value.trim() : '') || 'EMPRESA DE ENGENHARIA';
   const rinexName = c.RINEX || 'BASE001.26o';
 
+  // Helper seguro para atribuição sem risco de erro se o elemento não existir
+  const setElText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  const setElValue = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  };
+
   // Identificação e Cabeçalho
-  document.getElementById('mMarker').value = marker;
-  document.getElementById('monoDispMarker').textContent = marker;
-  if (document.getElementById('monoDispCompany')) document.getElementById('monoDispCompany').textContent = company.toUpperCase();
-  document.getElementById('mRinexFile').value = rinexName;
+  setElValue('mMarker', marker);
+  setElText('monoDispMarker', marker);
+  setElValue('mRinexFile', rinexName);
 
   const techCreds = [
     techName,
@@ -2683,46 +2702,33 @@ function populateMonografia() {
     tech.incra ? `[INCRA: ${tech.incra}]` : ''
   ].filter(Boolean).join(' • ');
 
-  document.getElementById('mResponsavel').value = techCreds;
-  document.getElementById('mEmpresa').value = company;
-  document.getElementById('mSigName').textContent = techName.toUpperCase();
-
-  const sigCreds = [tech.title, tech.crea].filter(Boolean).join(' • ');
-  const mSigTitleCrea = document.getElementById('mSigTitleCrea');
-  if (mSigTitleCrea) mSigTitleCrea.textContent = sigCreds || 'Responsável Técnico';
-
-  const sigAgency = [tech.incra ? `Credenciado INCRA: ${tech.incra}` : '', company].filter(Boolean).join(' • ');
-  document.getElementById('mSigAgency').textContent = sigAgency;
-
-  const monoDispCreds = document.getElementById('monoDispCreds');
-  if (monoDispCreds) {
-    monoDispCreds.textContent = `Responsável Técnico: ${techName} • ${tech.title} ${tech.crea ? '• ' + tech.crea : ''} ${tech.incra ? '• INCRA: ' + tech.incra : ''}`;
-  }
+  setElValue('mResponsavel', techCreds);
+  setElValue('mEmpresa', company);
 
   // Tipo de Marco e Altura da Antena
-  document.getElementById('mTipoMarco').value = 'Chapa metálica cravada / Marco com centragem forçada';
-  let antH = c.ALTANT_ARP || c.ALTANT || document.getElementById('ibgeHeight').value.trim() || '1.819';
+  setElValue('mTipoMarco', 'Chapa metálica cravada / Marco com centragem forçada');
+  let antH = c.ALTANT_ARP || c.ALTANT || (document.getElementById('ibgeHeight') ? document.getElementById('ibgeHeight').value.trim() : '') || '1.819';
   antH = formatNumberBr(antH, 3);
-  document.getElementById('mAltAntena').value = `${antH} m (Medição Vertical até a Base da Antena - ARP)`;
+  setElValue('mAltAntena', `${antH} m (Medição Vertical até a Base da Antena - ARP)`);
 
   // Número de Série e Máscara
-  document.getElementById('mNumSerie').value = 'DJI D-RTK 2 High-Precision GNSS';
-  document.getElementById('mElevMask').value = c.MASCARA || '10°';
+  setElValue('mNumSerie', 'DJI D-RTK 2 High-Precision GNSS');
+  setElValue('mElevMask', c.MASCARA || '10°');
 
   // Nome do projeto / localidade (extraído automaticamente da pasta selecionada)
-  const folderPath = currentResultsFolder || folderInput.value.trim();
+  const folderPath = currentResultsFolder || (folderInput ? folderInput.value.trim() : '');
   if (folderPath) {
-    const cleanPath = folderPath.replace(/\\/g, '/').replace(/\/+$/, '');
+    const cleanPath = folderPath.replaceAll('\\', '/').replace(/\/+$/, '');
     const parts = cleanPath.split('/');
     if (parts.length > 0) {
-      document.getElementById('mLocal').value = parts[parts.length - 1];
+      setElValue('mLocal', parts[parts.length - 1]);
     }
   }
 
   // Horários do Rastreio
   const timing = formatSurveyTiming(c.INICIO, c.FIM);
-  document.getElementById('mDataRastreio').value = timing.date;
-  document.getElementById('mHorarioRastreio').value = timing.range;
+  setElValue('mDataRastreio', timing.date);
+  setElValue('mHorarioRastreio', timing.range);
 
   // Conversões e Cálculos Geodésicos
   const latDec = dmsToDecimal(c.LAT);
@@ -2731,44 +2737,44 @@ function populateMonografia() {
   const geoParams = calculateGeodesicParams(latDec, lonDec, mc);
 
   // Coordenadas Geodésicas DMS e Decimal
-  document.getElementById('mLatDms').textContent = formatDmsWithSymbols(c.LAT, false);
-  document.getElementById('mLonDms').textContent = formatDmsWithSymbols(c.LON, true);
-  document.getElementById('mSigmaLat').textContent = `± ${formatNumberBr(c.SLAT || '0.002', 3)} m`;
-  document.getElementById('mSigmaLon').textContent = `± ${formatNumberBr(c.SLON || '0.003', 3)} m`;
+  setElText('mLatDms', formatDmsWithSymbols(c.LAT, false));
+  setElText('mLonDms', formatDmsWithSymbols(c.LON, true));
+  setElText('mSigmaLat', `± ${formatNumberBr(c.SLAT || '0.002', 3)} m`);
+  setElText('mSigmaLon', `± ${formatNumberBr(c.SLON || '0.003', 3)} m`);
 
-  document.getElementById('mLatDec').textContent = `${formatNumberBr(latDec, 8)}°`;
-  document.getElementById('mLonDec').textContent = `${formatNumberBr(lonDec, 8)}°`;
+  setElText('mLatDec', `${formatNumberBr(latDec, 8)}°`);
+  setElText('mLonDec', `${formatNumberBr(lonDec, 8)}°`);
 
   // Altimetria Normal e Elipsoidal
-  document.getElementById('mHnor').textContent = `${formatNumberBr(c.HNOR, 2)} m`;
-  document.getElementById('mSigmaHnor').textContent = `± ${formatNumberBr(c.INCERT || '0.08', 2)} m`;
-  document.getElementById('mFatcor').textContent = `${formatNumberBr(c.FATCOR, 2)} m`;
-  document.getElementById('mHgeo').textContent = `${formatNumberBr(c.HGEO, 2)} m`;
-  document.getElementById('mSigmaHgeo').textContent = `± ${formatNumberBr(c.SHGEO || '0.007', 3)} m`;
+  setElText('mHnor', `${formatNumberBr(c.HNOR, 2)} m`);
+  setElText('mSigmaHnor', `± ${formatNumberBr(c.INCERT || '0.08', 2)} m`);
+  setElText('mFatcor', `${formatNumberBr(c.FATCOR, 2)} m`);
+  setElText('mHgeo', `${formatNumberBr(c.HGEO, 2)} m`);
+  setElText('mSigmaHgeo', `± ${formatNumberBr(c.SHGEO || '0.007', 3)} m`);
 
   // UTM
-  document.getElementById('mUtmN').textContent = `${formatNumberBr(c.UTMN, 3)} m`;
-  document.getElementById('mUtmE').textContent = `${formatNumberBr(c.UTME, 3)} m`;
+  setElText('mUtmN', `${formatNumberBr(c.UTMN, 3)} m`);
+  setElText('mUtmE', `${formatNumberBr(c.UTME, 3)} m`);
   const kVal = geoParams ? (geoParams.scaleFactor || geoParams.k || 1.000036) : 1.000036;
   const gammaVal = geoParams ? (geoParams.gammaFormatted || geoParams.gammaDMS || "-0° 49' 02\"") : "-0° 49' 02\"";
-  document.getElementById('mFatorK').textContent = formatNumberBr(kVal, 6);
-  document.getElementById('mConvMerid').textContent = gammaVal;
+  setElText('mFatorK', formatNumberBr(kVal, 6));
+  setElText('mConvMerid', gammaVal);
 
   // Cartesianas Geocêntricas (XYZ) Alinhadas
-  document.getElementById('mX').textContent = `${formatNumberBr(c.X || '3759249.132', 3)} m`;
-  document.getElementById('mY').textContent = `${formatNumberBr(c.Y || '-4343783.799', 3)} m`;
-  document.getElementById('mZ').textContent = `${formatNumberBr(c.Z || '-2764101.747', 3)} m`;
-  document.getElementById('mSigmaX').textContent = `± ${formatNumberBr(c.SX || '0.005', 3)} m`;
-  document.getElementById('mSigmaY').textContent = `± ${formatNumberBr(c.SY || '0.005', 3)} m`;
-  document.getElementById('mSigmaZ').textContent = `± ${formatNumberBr(c.SZ || '0.003', 3)} m`;
+  setElText('mX', `${formatNumberBr(c.X || '3759249.132', 3)} m`);
+  setElText('mY', `${formatNumberBr(c.Y || '-4343783.799', 3)} m`);
+  setElText('mZ', `${formatNumberBr(c.Z || '-2764101.747', 3)} m`);
+  setElText('mSigmaX', `± ${formatNumberBr(c.SX || '0.005', 3)} m`);
+  setElText('mSigmaY', `± ${formatNumberBr(c.SY || '0.005', 3)} m`);
+  setElText('mSigmaZ', `± ${formatNumberBr(c.SZ || '0.003', 3)} m`);
 
   // Parâmetros de Processamento
-  document.getElementById('mSatelites').textContent = c.SATELITES || '25';
-  document.getElementById('mEpocas').textContent = c.EPOCAS ? `${formatNumberBr(c.EPOCAS)} (100%)` : '8.907 (100%)';
-  document.getElementById('mTaxa').textContent = `${formatNumberBr(c.INTERV || '1.00', 2)} s`;
-  document.getElementById('mOrbita').textContent = formatOrbit(c.ORBITA);
-  document.getElementById('mResFase').textContent = `${formatNumberBr(c.RES_FASE || '0.60', 2)} cm`;
-  document.getElementById('mResPseudo').textContent = `${formatNumberBr(c.RES_PSEUDO || '0.82', 2)} m`;
+  setElText('mSatelites', c.SATELITES || '25');
+  setElText('mEpocas', c.EPOCAS ? `${formatNumberBr(c.EPOCAS)} (100%)` : '8.907 (100%)');
+  setElText('mTaxa', `${formatNumberBr(c.INTERV || '1.00', 2)} s`);
+  setElText('mOrbita', formatOrbit(c.ORBITA));
+  setElText('mResFase', `${formatNumberBr(c.RES_FASE || '0.60', 2)} cm`);
+  setElText('mResPseudo', `${formatNumberBr(c.RES_PSEUDO || '0.82', 2)} m`);
 }
 
 async function loadMonografiaMetadata(force = false) {
