@@ -385,7 +385,7 @@ def generate_satellite_map_base64(lat, lon, marker_name="BASE", zoom=17):
         px = int((xtile_f - (x_center - 1)) * 256)
         py = int((ytile_f - (y_center - 1)) * 256)
 
-        crop_w, crop_h = 720, 205
+        crop_w, crop_h = 720, 260
         left = max(0, min(3 * 256 - crop_w, px - crop_w // 2))
         top = max(0, min(3 * 256 - crop_h, py - crop_h // 2))
         cropped = full_img.crop((left, top, left + crop_w, top + crop_h))
@@ -440,15 +440,15 @@ def generate_satellite_map_base64(lat, lon, marker_name="BASE", zoom=17):
         draw.text((bx1 + 5, by1 + 3), badge_text, fill="#ffffff", font=font_badge)
 
         # Seta do Norte
-        nx, ny = crop_w - 40, 36
+        nx, ny = crop_w - 45, 42
         draw.polygon([(nx, ny - 13), (nx - 8, ny + 7), (nx, ny + 3)], fill="#ef4444")
         draw.polygon([(nx, ny - 13), (nx + 8, ny + 7), (nx, ny + 3)], fill="#ffffff")
         draw.text((nx - 5, ny - 26), "N", fill="#ffffff", font=font_north)
 
         # Escala gráfica calibrada com fundo protetor para alto contraste
         scale_w = 70
-        sx = 25
-        sy = crop_h - 22
+        sx = 32
+        sy = crop_h - 26
         draw.rectangle([sx - 6, sy - 11, sx + scale_w + 10, sy + 10], fill="#0f172a", outline="#334155")
         draw.text((sx + 2, sy - 10), "0    25m   50m", fill="#ffffff", font=font_scale)
         draw.rectangle([sx, sy + 2, sx + scale_w, sy + 6], fill="#ffffff", outline="#000000")

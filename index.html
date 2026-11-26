@@ -1007,6 +1007,48 @@
         flex: 1 !important;
       }
 
+      
+      /* Estilos de Impressão / PDF */
+      .mono-header-clean {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        border-bottom: 2px solid #0f2942 !important;
+        padding-bottom: 3px !important;
+        margin-bottom: 4px !important;
+      }
+      .photo-box-map {
+        height: 260px !important;
+        position: relative !important;
+        overflow: hidden !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      .photo-box-map img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: fill !important;
+        display: block !important;
+      }
+      .mono-qr-box-map {
+        position: absolute !important;
+        bottom: 8px !important;
+        right: 8px !important;
+        background: #ffffff !important;
+        border: 1.5px solid #0f172a !important;
+        box-shadow: none !important;
+        padding: 2px !important;
+      }
+      .mono-qr-box-map img {
+        width: 56px !important;
+        height: 56px !important;
+        background: #ffffff !important;
+      }
+      .mono-qr-box-map .mono-qr-badge {
+        background: #0f172a !important;
+        color: #ffffff !important;
+        font-size: 6px !important;
+      }
+
       @page {
         size: A4 portrait;
         margin: 3mm 5mm;
@@ -1117,6 +1159,97 @@
     @keyframes fadeIn {
       from { opacity: 0; }
       to { opacity: 1; }
+    }
+
+  
+    /* Novo Cabeçalho Oficial Limpo */
+    .mono-header-clean {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #0f2942;
+      padding-bottom: 4px;
+      margin-bottom: 5px;
+    }
+    .mono-main-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5px;
+    }
+    .mono-main-title-wrap .mono-main-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #0f2942;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 0;
+      padding: 0;
+      background: none;
+      border: none;
+      text-align: left;
+    }
+    .mono-standard-subtitle {
+      font-size: 7px;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* Quadro do Mapa e Imagem Sem Zoom */
+    .photo-box-map {
+      width: 100%;
+      height: 260px !important;
+      border: 1px solid #cbd5e1;
+      position: relative !important;
+      overflow: hidden !important;
+      background: #0f172a;
+    }
+    .photo-box-map img {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: fill !important;
+      display: block !important;
+    }
+
+    /* QR Code Sobreposto no Canto Inferior Direito do Mapa */
+    .mono-qr-box-map {
+      position: absolute !important;
+      bottom: 8px !important;
+      right: 8px !important;
+      background: rgba(15, 23, 42, 0.88) !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.3) !important;
+      backdrop-filter: blur(4px);
+      border-radius: 5px;
+      padding: 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+      z-index: 10;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .mono-qr-box-map:hover {
+      transform: scale(1.04);
+      border-color: #38bdf8 !important;
+    }
+    .mono-qr-box-map img {
+      width: 58px !important;
+      height: 58px !important;
+      display: block !important;
+      border-radius: 3px;
+      background: #ffffff;
+    }
+    .mono-qr-box-map .mono-qr-badge {
+      font-size: 6.5px;
+      font-weight: 700;
+      color: #ffffff;
+      background: #2563eb;
+      padding: 1.5px 5px;
+      border-radius: 2.5px;
+      margin-top: 2.5px;
+      white-space: nowrap;
     }
 
   </style>
@@ -1370,27 +1503,17 @@
       <!-- Folha A4 da Monografia -->
       <div class="a4-document" id="monografiaDocument">
         <!-- Cabeçalho -->
-        <div class="mono-header">
-          <div>
-            <div class="mono-brand-title" id="monoDispCompany">EMPRESA / AGÊNCIA EXECUTORA</div>
-            <div class="mono-brand-sub" id="monoDispSub">Topografia &bull; Geodésia &bull; Mapeamento e Geotecnologias</div>
-            <div class="mono-cred-line" id="monoDispCreds">Responsável Técnico &bull; CREA &bull; INCRA</div>
+        <!-- Cabeçalho Oficial do Vértice -->
+        <div class="mono-header-clean">
+          <div class="mono-main-title-wrap">
+            <div class="mono-main-title">MONOGRAFIA DE VÉRTICE GEODÉSICO DE PRECISÃO &bull; SIRGAS2000</div>
+            <div class="mono-standard-subtitle">REDE DE REFERÊNCIA CADASTRAL MUNICIPAL &bull; ABNT NBR 14166 / INCRA / IBGE</div>
           </div>
-          <div class="mono-header-right">
-            <div class="mono-vertex-badge-box">
-              <div class="mono-vertex-lbl">VÉRTICE GEODÉSICO:</div>
-              <div class="mono-vertex-name" id="monoDispMarker">BASE</div>
-            </div>
-            <!-- QR Code para Navegação via Google Maps -->
-            <a id="linkQrCode" href="#" target="_blank" class="mono-qr-box" title="Clique para abrir rota no Google Maps">
-              <img id="imgQrCode" alt="QR Code Navegação" src="" style="display: none;">
-              <div id="phQrCode" style="font-size: 7px; color: #64748b; width: 65px; height: 65px; display: flex; align-items: center; justify-content: center; text-align: center;">Carregando QR Code...</div>
-              <span class="mono-qr-badge">📍 Navegar (Google Maps)</span>
-            </a>
+          <div class="mono-vertex-badge-box">
+            <div class="mono-vertex-lbl">VÉRTICE GEODÉSICO:</div>
+            <div class="mono-vertex-name" id="monoDispMarker">BASE</div>
           </div>
         </div>
-
-        <div class="mono-main-title">MONOGRAFIA DE VÉRTICE GEODÉSICO DE PRECISÃO &bull; SIRGAS2000</div>
 
         <!-- Seção 1: Dados Cadastrais, Localização e Rastreio (1 Coluna Completa - Sem Truncamento) -->
         <div class="mono-section-title">1. Dados Cadastrais, Localização e Rastreio</div>
@@ -1592,6 +1715,12 @@
               🛰️ <strong>Carregando Imagem de Satélite em Alta Resolução...</strong><br>
               <span style="font-size:7px; color:#94a3b8;">Obtendo mosaico georreferenciado com mira geodésica</span>
             </div>
+            <!-- QR Code para Navegação posicionado sobre o mapa no canto inferior direito -->
+            <a id="linkQrCode" href="#" target="_blank" class="mono-qr-box-map" title="Clique para abrir rota no Google Maps">
+              <img id="imgQrCode" alt="QR Code Navegação" src="" style="display: none;">
+              <div id="phQrCode" style="font-size: 6px; color: #cbd5e1; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; text-align: center;">Carregando QR Code...</div>
+              <span class="mono-qr-badge">📍 Navegar (Maps)</span>
+            </a>
           </div>
           <div class="photo-caption" id="capSatMap">Croqui de Situação: Imagem de Satélite em Alta Resolução &bull; SIRGAS2000 / UTM Fuso 22S (EPSG:31982)</div>
         </div>
@@ -1601,17 +1730,6 @@
         <textarea class="mono-textarea" id="mItinerario" rows="2"
           placeholder="Descreva o trajeto de acesso ao marco, pontos de referência e detalhes de amarração...">A partir da via principal de acesso à propriedade, seguir pela estrada interna em direção à área do levantamento. O marco encontra-se materializado em local estável, plano e de solo firme, totalmente desobstruído de vegetação alta, proporcionando excelente visibilidade do horizonte celeste e fácil reocupação para futuras etapas de apoio ao mapeamento aéreo.</textarea>
 
-        <!-- Seção 6: Termo de Responsabilidade e Assinatura -->
-        <div class="mono-footer">
-          <div style="max-width: 520px;">
-            <p><strong>Nota de Certificação:</strong> As coordenadas e altitudes desta monografia foram determinadas por rastreamento GNSS multifrequência com pós-processamento científico oficial certificado pelo serviço IBGE-PPP, atendendo rigorosamente às especificações técnicas vigentes para Georreferenciamento e Topografia Cadastral (INCRA / IBGE / ABNT NBR 14166).</p>
-          </div>
-          <div class="mono-signature">
-            <div class="mono-sig-line"></div>
-            <strong id="mSigName" style="font-size: 9px; color: #0f172a; text-transform: uppercase;">RESPONSÁVEL TÉCNICO</strong><br>
-            <span id="mSigTitleCrea" style="font-size: 7.5px; color: #334155; font-weight: 600;">Engenheiro(a) Agrimensor(a) &bull; CREA 000.000/D</span><br>
-            <span id="mSigAgency" style="font-size: 7px; color: #64748b;">Credenciado INCRA &bull; EMPRESA / AGÊNCIA EXECUTORA</span>
-          </div>
         </div>
       </div>
     </div>
@@ -2764,16 +2882,15 @@ if (btnSaveMonografia) {
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { background: #f1f5f9; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 20px; display: flex; justify-content: center; }
     .a4-document { background: #fff; width: 210mm; min-height: 297mm; padding: 6px 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); font-size: 8px; line-height: 1.25; color: #0f172a; }
-    .mono-header { border-bottom: 2px solid #0f2942; padding-bottom: 3px; margin-bottom: 3px; display: flex; justify-content: space-between; align-items: center; }
-    .mono-brand-title { font-size: 14px; font-weight: 800; color: #0f2942; text-transform: uppercase; letter-spacing: 0.04em; }
-    .mono-brand-sub { font-size: 8px; font-weight: 600; color: #475569; text-transform: uppercase; }
-    .mono-cred-line { font-size: 7.5px; font-weight: 600; color: #2563eb; margin-top: 2px; }
-    .mono-header-right { display: flex; align-items: center; gap: 10px; }
-    .mono-vertex-lbl { font-size: 8px; font-weight: 700; color: #0f2942; }
-    .mono-vertex-name { font-size: 14px; font-weight: 900; color: #2563eb; }
-    .mono-qr-box { display: flex; flex-direction: column; align-items: center; text-align: center; border: 1.5px solid #cbd5e1; padding: 3px; border-radius: 5px; background: #f8fafc; text-decoration: none; }
-    .mono-qr-box img { width: 65px; height: 65px; display: block; }
-    .mono-qr-badge { font-size: 7px; font-weight: 700; color: #1e3a8a; background: #dbeafe; padding: 1.5px 4px; border-radius: 3px; margin-top: 2px; }
+    .mono-header-clean { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0f2942; padding-bottom: 3px; margin-bottom: 4px; }
+    .mono-main-title-wrap { display: flex; flex-direction: column; gap: 1px; }
+    .mono-standard-subtitle { font-size: 7px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.03em; }
+    .mono-vertex-badge-box { background: #f1f5f9; border: 1.5px solid #cbd5e1; border-radius: 5px; padding: 3px 8px; text-align: right; }
+    .mono-vertex-lbl { font-size: 7.5px; font-weight: 700; color: #475569; }
+    .mono-vertex-name { font-size: 14px; font-weight: 900; color: #0f2942; }
+    .mono-qr-box-map { position: absolute; bottom: 8px; right: 8px; background: #ffffff; border: 1.5px solid #0f172a; border-radius: 4px; padding: 2px; display: flex; flex-direction: column; align-items: center; text-decoration: none; z-index: 10; }
+    .mono-qr-box-map img { width: 56px; height: 56px; display: block; background: #fff; }
+    .mono-qr-box-map .mono-qr-badge { font-size: 6px; font-weight: 700; color: #ffffff; background: #0f172a; padding: 1px 4px; border-radius: 2px; margin-top: 2px; }
     .mono-main-title { font-size: 10px; font-weight: 800; color: #1e293b; text-align: center; margin: 3px 0 4px 0; padding: 2.5px; background: #f1f5f9; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.05em; border-left: 3px solid #2563eb; border-right: 3px solid #2563eb; }
     .mono-section-title { font-size: 8px; font-weight: 700; color: #0f2942; border-bottom: 1.5px solid #0f2942; padding-bottom: 1px; margin: 2.5px 0 1.5px 0; text-transform: uppercase; }
     .mono-grid-1 { display: flex; flex-direction: column; gap: 1.5px; font-size: 8px; }
@@ -2783,7 +2900,8 @@ if (btnSaveMonografia) {
     .photo-card { border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px; background: #f8fafc; display: flex; flex-direction: column; align-items: center; }
     .photo-card-full { width: 100%; margin-top: 2px; }
     .photo-box { width: 100%; height: 260px; border: 1.5px solid #cbd5e1; border-radius: 3px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #fff; }
-    .photo-box-map { height: 260px; }
+    .photo-box-map { height: 260px; position: relative; overflow: hidden; }
+    .photo-box-map img { width: 100% !important; height: 100% !important; object-fit: fill !important; display: block !important; }
     .photo-box img { width: 100%; height: 100%; object-fit: cover; }
     .photo-caption { font-size: 7.5px; font-weight: 600; color: #475569; margin-top: 2px; text-align: center; line-height: 1.2; }
     .mono-table { width: 100%; border-collapse: collapse; font-size: 7.5px; margin-top: 1.5px; }
