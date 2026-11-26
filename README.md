@@ -1,101 +1,175 @@
-# Conversor DJI D-RTK 2 para RINEX & Automação IBGE-PPP
+<p align="center">
+  <img src="assets/aeropixel-logo.png" alt="Aeropixel Engenharia" width="220" />
+</p>
 
-Ferramenta desenvolvida pela **Aeropixel Engenharia** para automatizar o pós-processamento geodésico de dados brutos coletados pela base **DJI D-RTK 2** (modelos Enterprise e Agrícola).
+# 🛰️ DJI D-RTK 2 ➔ RINEX & Automação IBGE-PPP
 
-O software realiza a fusão de pacotes horários RTCM3 e logs brutos NovAtel OEM7, executa a conversão para o padrão internacional **RINEX** com o motor RTKLIB, realiza a submissão e download científico no serviço **IBGE-PPP**, e emite a **Monografia Geodésica A4 Oficial** com coordenadas no referencial **SIRGAS2000** e altitudes normais calibradas pelo modelo geoidal **hgeoHNOR2020** (Datum Imbituba/SC).
+<p align="center">
+  <strong>Toolkit Geodésico Open-Source para Conversão de Dados Brutos DJI (.DAT), Pós-Processamento Automático no IBGE-PPP e Emissão Instantânea de Monografia A4 Oficial (SIRGAS2000).</strong>
+</p>
 
----
-
-## 🚀 Principais Funcionalidades
-
-- **Fusão de Fragmentos RTCM3:** Unifica sequências de arquivos horários gerados pela base DJI D-RTK 2 em um fluxo temporal contínuo sem perda de ciclos de fase.
-- **Detecção de Log Nativo OEM7:** Mecanismo de fallback inteligente para arquivos binários internos (ex.: `RTK627.DAT`).
-- **Conversão RINEX via RTKLIB:** Executa o utilitário `convbin` já incluído no pacote com suporte às constelações GPS, GLONASS, Galileo e BeiDou.
-- **Automação IBGE-PPP:** Envio via formulário web oficial, monitoramento de status e extração direta dos relatórios `.pos` e sumários `.pdf`.
-- **Monografia A4 de Precisão:** Documento técnico pronto para impressão com:
-  - Coordenadas Geodésicas, UTM e Cartesianas Geocêntricas.
-  - Altimetria Normal ($H^N$) com indicação do fator de conversão geoidal ($\eta$).
-  - Croqui com mapa de satélite em alta resolução e mira georreferenciada.
-  - Molduras para fotografias de marco e visão panorâmica.
-  - QR Code para navegação direta ao marco via Google Maps.
-- **Gerenciador de Perfil do Profissional:** Salva nome, título, CREA/CAU, código INCRA e e-mail no armazenamento local do navegador (`localStorage`), sem gravar dados pessoais no repositório.
+<p align="center">
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+" /></a>
+  <a href="https://playwright.dev/"><img src="https://img.shields.io/badge/Playwright-Automated_PPP-2EAD33?style=for-the-badge&logo=playwright&logoColor=white" alt="Playwright" /></a>
+  <a href="http://www.rtklib.com/"><img src="https://img.shields.io/badge/Motor-RTKLIB_convbin-FF6F00?style=for-the-badge" alt="RTKLIB" /></a>
+  <a href="https://www.ibge.gov.br/"><img src="https://img.shields.io/badge/Referencial-SIRGAS2000-005696?style=for-the-badge" alt="SIRGAS2000" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Licen%C3%A7a-Permissiva_Open_Source-green?style=for-the-badge" alt="Licença" /></a>
+</p>
 
 ---
 
-## 📋 Pré-requisitos
-
-1. **Sistema Operacional:** Windows 10 ou Windows 11 (64-bit).
-2. **Python:** Versão 3.9 ou superior instalada no sistema.
-3. **Conexão com a Internet:** Necessária para envio ao IBGE-PPP e download de imagens de satélite.
+<p align="center">
+  <img src="assets/demo.gif" alt="Demonstração do Fluxo Completo: DJI D-RTK 2 para IBGE-PPP e Monografia A4" width="760" style="border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.4); border: 1px solid #334155;" />
+</p>
 
 ---
 
-## 🛠️ Instalação
+## 🎯 O Que é o Projeto & Qual Problema Ele Resolve
 
-1. Clone este repositório ou faça o download do arquivo ZIP:
+As estações GNSS de alta precisão **DJI D-RTK 2** (utilizadas em drones como Matrice 300/350 RTK, Phantom 4 RTK e na linha DJI Agras) registram suas observações de satélite em arquivos brutos proprietários `.DAT`, divididos em múltiplos fragmentos horários (`RTK041.DAT`, `RTK042.DAT`, `RTK627.DAT`, etc.).
+
+### ⚠️ O Desafio Tradicional:
+1. Os dados brutos não são compatíveis diretamente com o serviço **IBGE-PPP** nem com softwares de topografia comuns.
+2. O usuário precisava unir manualmente os pacotes RTCM3/NovAtel OEM7, rodar conversores de linha de comando (`convbin`), renomear observáveis e compactar em ZIP.
+3. No portal do IBGE-PPP, era necessário configurar tipo de antena, altura do marco, modo estático e e-mail.
+4. Após o cálculo, era necessário copiar manualmente as coordenadas, calcular convergência meridiana, buscar imagens aéreas e preencher documentos de Monografia no Word ou AutoCAD.
+
+### 💡 A Solução Definitiva:
+Este conversor automatiza todo esse fluxo em **1 único clique**:
+- **Unifica automaticamente** os arquivos horários do cartão de memória em um fluxo temporal contínuo sem perda de ciclos de satélite.
+- **Converte para RINEX 2.11 oficial** com o motor RTKLIB já embutido.
+- **Submete e processa no IBGE-PPP** em segundo plano, baixando o relatório oficial e o `.zip` do IBGE.
+- **Gera instantaneamente a Monografia A4 Oficial** com mapa de satélite, mira geodésica, fotos do marco, itinerário responsivo e QR Code para navegação no Google Maps.
+
+---
+
+## 🔄 Fluxo de Processamento
+
+```mermaid
+flowchart TD
+    A["📁 Cartão SD da Base DJI (.DAT)"] --> B["⚙️ Fusão Temporal de Pacotes RTCM3 / OEM7"]
+    B --> C["🛰️ Conversão RINEX 2.11 (RTKLIB convbin)"]
+    C --> D["📦 Pacote BASE_IBGE_PPP_RTCM_RINEX2.zip"]
+    D --> E["🏛️ Processamento Automático no IBGE-PPP"]
+    E --> F["📍 Coordenadas Oficiais SIRGAS2000 (Época 2000.4)"]
+    F --> G["🗺️ Monografia A4 Oficial (NBR 14166 / INCRA)"]
+    F --> H["🌍 Exportação Google Earth (KML)"]
+    F --> I["📋 Cópia Rápida de Coordenadas (UTM / Dec / GMS)"]
+```
+
+---
+
+## ✨ Principais Funcionalidades
+
+| Recurso | Descrição |
+| :--- | :--- |
+| **⚡ Fusão Automática de `.DAT`** | Concatena arquivos horários de rastreio mantendo cabeçalhos e coerência de fase sem intervenção manual. |
+| **🛰️ Multi-Constelação** | Suporte completo às constelações **GPS**, **GLONASS**, **Galileo** e **BeiDou**. |
+| **🏛️ Automação Completa IBGE-PPP** | Envio automatizado em segundo plano, monitoramento de status e extração direta dos relatórios (`.sum`, `.txt`, `.pdf`). |
+| **📄 Monografia A4 Profissional** | Layout executivo pronto para impressão em PDF de acordo com as normas **ABNT NBR 14166** e padrões do **INCRA**. |
+| **🛰️ Croqui Cartográfico de Satélite** | Geração automática de imagem de satélite em alta resolução com **mira geodésica**, orientação para o Norte e escala gráfica calibrada. |
+| **📷 Molduras Fotográficas Integradas** | Detecção automática ou upload de fotos da *Ocupação do Vértice* e do *Marco Materializado*. |
+| **🧭 Itinerário Dinâmico** | Campo de descrição de acesso ao marco autoexpansível e responsivo para qualquer extensão de texto. |
+| **📱 QR Code para Navegação** | Gera código QR que abre o ponto exato do marco diretamente no aplicativo do Google Maps no celular. |
+| **🔒 100% Local e Privado** | Os dados nunca saem do seu computador (exceto no envio seguro ao IBGE oficial). Os dados do profissional são armazenados apenas no seu navegador (`localStorage`). |
+
+---
+
+## 📐 Conformidade Técnica e Geodésica
+
+Todos os cálculos e relatórios gerados seguem rigorosamente as convenções geodésicas nacionais:
+- **Referencial Geodésico:** SIRGAS2000 (Sistema de Referência Geocêntrico para as Américas, Época 2000.4).
+- **Projeção Cartográfica:** Universal Transversa de Mercator (UTM) com cálculo dinâmico de Fuso e Meridiano Central (MC).
+- **Altimetria:** Altitude Normal ($H^N$) com Datum Vertical Imbituba/SC e interpolação pelo modelo geoidal oficial **hgeoHNOR2020** do IBGE.
+- **Normas Atendidas:** ABNT NBR 14166 (Rede de Referência Cadastral Municipal) e Manuais Técnicos de Posicionamento Georreferenciado do INCRA.
+
+---
+
+## 🛠️ Instalação e Pré-requisitos
+
+### Pré-requisitos:
+1. **Windows 10 ou 11 (64-bit)**.
+2. **Python 3.10+** instalado ([download em python.org](https://www.python.org/downloads/)).  
+   *(Certifique-se de marcar a opção **"Add Python to PATH"** durante a instalação)*.
+3. **Navegador Google Chrome** instalado.
+
+### Instalação Rápida:
+
+1. Clone ou baixe este repositório:
 ```bash
 git clone https://github.com/aeropixel/dji-drtk2-rinex-ibge.git
 cd dji-drtk2-rinex-ibge
 ```
 
-2. Instale as dependências Python necessárias:
+2. Instale as bibliotecas necessárias:
 ```bash
 pip install -r requirements.txt
+playwright install chromium
 ```
 
 ---
 
-## 💻 Como Utilizar
+## 🚀 Como Utilizar
 
-### Execução Rápida (Windows)
-Dê um duplo clique no arquivo **`iniciar_conversor.bat`**. O servidor local será iniciado e a interface web será aberta automaticamente no seu navegador padrão:
+### 1. Iniciar o Conversor
+Dê um duplo clique no arquivo **`iniciar_conversor.bat`** (ou execute `python server.py` no terminal).  
+A interface será aberta automaticamente no seu navegador padrão em:
 ```
 http://127.0.0.1:8765/
 ```
 
-### Execução via Terminal
-Caso prefira executar manualmente pelo prompt de comando:
-```bash
-python server.py
-```
+### 2. Configurar o Perfil do Profissional (Opcional)
+No canto superior direito, clique em **⚙️ Configurações** e cadastre seus dados técnicos:
+- Nome do Responsável Técnico
+- Título Profissional (ex.: Engenheiro(a) Agrimensor(a))
+- Registro Profissional (CREA / CAU)
+- Código Credenciado INCRA
+- Empresa de Engenharia / Agência
+- E-mail para notificação do IBGE
 
-### Passo a Passo na Interface
+> 🔒 *Estes dados ficam armazenados exclusivamente no seu próprio navegador (`localStorage`) e nunca são enviados para a internet.*
 
-1. **Configuração Inicial:** No topo da página, clique no botão **⚙️ Configurações** para informar seus dados profissionais (Nome, CREA, INCRA, Empresa e E-mail). Essas informações ficarão salvas no seu navegador para todos os levantamentos futuros.
-2. **Seleção da Pasta:** Clique em **Selecionar Pasta** e aponte para o diretório do cartão SD ou da pasta do projeto que contém os arquivos brutos da base DJI (`.DAT` ou subpastas de data/hora).
-3. **Processamento Automático:** Clique no botão principal **🚀 Converter & Processar no IBGE-PPP**. O sistema unificará os arquivos, gerará o arquivo RINEX de observação (`.obs`), enviará ao IBGE, aguardará a solução e exibirá a monografia preenchida.
-4. **Exportação da Monografia:** Na seção da monografia, utilize o botão **📄 Salvar Monografia (PDF)** para gerar o documento técnico em folha A4 oficial.
+### 3. Processar em 1 Clique
+1. Clique em **Procurar...** e selecione a pasta que contém os arquivos brutos `.DAT` da base DJI D-RTK 2.
+2. O sistema detectará automaticamente os arquivos, a constelação e a duração do rastreio.
+3. Clique em **🛰️ PROCESSAR NO IBGE-PPP E SALVAR RESULTADOS NA PASTA**.
+4. Acompanhe o log em tempo real. Em cerca de 30 a 50 segundos, os arquivos oficiais do IBGE serão salvos na pasta e o quadro de coordenadas oficiais será exibido.
+
+### 4. Gerar a Monografia A4
+1. Clique em **📄 Gerar Monografia do Marco (A4)**.
+2. A monografia será aberta com todas as coordenadas, croqui de satélite e fotos preenchidos.
+3. Se desejar, complemente o itinerário de acesso ou selecione fotos do marco pelo botão de upload.
+4. Clique em **🖨️ Imprimir / Salvar PDF (A4)** para gerar o PDF oficial de entrega.
 
 ---
 
-## 📁 Estrutura de Diretórios
+## 📁 Estrutura do Repositório
 
 ```
 dji-drtk2-rinex-ibge/
-├── assets/                  # Logotipos, ícones e recursos visuais
-├── bin/                     # Binário do RTKLIB convbin para Windows
-├── ibge_processor.py        # Módulo de automação de envio e coleta do IBGE-PPP
-├── index.html               # Interface web completa com gerador de monografia
-├── iniciar_conversor.bat    # Script de inicialização facilitada para Windows
-├── requirements.txt         # Pacotes Python necessários (Pillow, qrcode, playwright)
-├── server.py                # Servidor HTTP local e orquestrador de conversão
-├── LICENSE                  # Licença de uso
-└── README.md                # Documentação técnica do projeto
+├── assets/                  # Logotipos, ícones e animação demo.gif
+│   ├── aeropixel-logo.png
+│   ├── icon-aeropixel.png
+│   └── demo.gif
+├── bin/                     # Motor RTKLIB convbin para Windows
+│   └── convbin.exe
+├── ibge_processor.py        # Motor de automação e comunicação com IBGE-PPP
+├── index.html               # Aplicação Web (Interface + Gerador de Monografia A4)
+├── iniciar_conversor.bat    # Inicializador executável para Windows
+├── requirements.txt         # Dependências Python (Pillow, qrcode, playwright)
+├── server.py                # Backend local em Python (API REST + Servidor HTTP)
+├── LICENSE                  # Licença Permissiva Open Source
+└── README.md                # Documentação técnica completa
 ```
 
 ---
 
-## 📐 Conformidade Normativa
+## 🤝 Créditos e Contribuições
 
-As coordenadas e parâmetros calculados pela ferramenta atendem às recomendações vigentes dos órgãos reguladores nacionais:
-- **IBGE:** Sistema de Referência Geocêntrico para as Américas (**SIRGAS2000**, Época 2000.4).
-- **Modelo Geoidal:** Modelo oficial de quase-geoide **hgeoHNOR2020** com Datum Vertical Imbituba/SC.
-- **ABNT NBR 14166:** Rede de Referência Cadastral Municipal e procedimentos de levantamentos GNSS de precisão.
-- **Normas Técnicas INCRA:** Padrões para Georreferenciamento de Imóveis Rurais (3ª Edição).
+Este projeto foi idealizado e desenvolvido com foco na comunidade de topografia, engenharia agronômica e geotecnologias.
 
----
+Contribuições são sempre bem-vindas! Sinta-se à vontade para:
+- Abrir uma [Issue](https://github.com/aeropixel/dji-drtk2-rinex-ibge/issues) para relatar problemas ou sugerir novos recursos.
+- Enviar um [Pull Request](https://github.com/aeropixel/dji-drtk2-rinex-ibge/pulls) com melhorias de código ou novas integrações.
 
-## 🤝 Créditos e Suporte
-
-Desenvolvido pela equipe da **Aeropixel Engenharia**.
-Para sugestões, melhorias ou dúvidas, utilize a aba de *Issues* deste repositório ou visite nosso site oficial: [www.aeropixel.com.br](https://www.aeropixel.com.br).
+Desenvolvido por **Aeropixel Engenharia** • [www.aeropixel.com.br](https://www.aeropixel.com.br)
