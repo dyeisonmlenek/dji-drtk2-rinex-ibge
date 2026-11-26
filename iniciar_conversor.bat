@@ -1,11 +1,12 @@
 @echo off
 cd /d "%~dp0"
-if not exist "bin\convbin.exe" (
-    echo.
-    echo  [AVISO] RTKLIB convbin.exe nao encontrado em bin\.
-    echo  O programa abrira, mas voce precisa configurar o caminho do RTKLIB.
-    echo  Instrucoes: bin\README.md  |  Download: http://www.rtklib.com/
-    echo.
-    timeout /t 6
-)
+title Conversor DJI D-RTK 2 - RINEX e IBGE-PPP
+
 python server.py
+if errorlevel 1 (
+    echo.
+    echo  [ERRO] O servidor encerrou inesperadamente ou o Python nao foi encontrado no PATH.
+    echo  Verifique se o Python 3.10+ esta instalado com a opcao "Add Python to PATH".
+    echo.
+    pause
+)
