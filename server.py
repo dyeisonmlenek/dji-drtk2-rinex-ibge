@@ -102,8 +102,9 @@ def ask_directory_dialog():
     """Abre o diálogo nativo do Windows instantaneamente em um subprocesso para evitar conflitos de thread."""
     script = (
         "import tkinter as tk, tkinter.filedialog as fd; "
-        "r = tk.Tk(); r.withdraw(); r.attributes('-topmost', True); "
-        "d = fd.askdirectory(title='Selecione a pasta com os arquivos da base DJI'); "
+        "r = tk.Tk(); r.withdraw(); r.attributes('-topmost', True); r.lift(); r.focus_force(); "
+        "d = fd.askdirectory(parent=r, title='Selecione a pasta com os arquivos da base DJI'); "
+        "r.destroy(); "
         "print(d or '')"
     )
     try:
@@ -114,20 +115,60 @@ def ask_directory_dialog():
         return ""
 
 def ask_file_dialog():
-    """Abre o diálogo nativo do Windows para selecionar o convbin.exe."""
+    """Abre o diálogo nativo do Windows para selecionar o convbin.exe garantindo foco em primeiro plano."""
+    init_dir = os.path.join(BASE_DIR, "bin")
+    if not os.path.isdir(init_dir):
+        for candidate in [
+            r"C:\Program Files (x86)\RTKLIB_2.4.3_b34\bin",
+            r"C:\Program Files (x86)\RTKLIB\bin",
+            r"C:\RTKLIB\bin",
+            os.path.expanduser("~\\Downloads")
+        ]:
+            if os.path.isdir(candidate):
+                init_dir = candidate
+                break
+
+    # Método 1: Tkinter em subprocesso com parent explícito e topmost
     script = (
-        "import tkinter as tk, tkinter.filedialog as fd; "
-        "r = tk.Tk(); r.withdraw(); r.attributes('-topmost', True); "
-        "f = fd.askopenfilename(title='Selecione o executável convbin.exe do RTKLIB', "
-        "filetypes=[('Executável convbin.exe', 'convbin.exe'), ('Executáveis (*.exe)', '*.exe'), ('Todos os Arquivos', '*.*')]); "
+        "import os, tkinter as tk, tkinter.filedialog as fd; "
+        "r = tk.Tk(); r.withdraw(); r.attributes('-topmost', True); r.lift(); r.focus_force(); "
+        f"f = fd.askopenfilename(parent=r, title='Selecione o executável convbin.exe do RTKLIB', "
+        f"initialdir=r'{init_dir}', initialfile='convbin.exe', "
+        "filetypes=[('Executáveis (*.exe)', '*.exe'), ('Todos os Arquivos (*.*)', '*.*')]); "
+        "r.destroy(); "
         "print(f or '')"
     )
     try:
-        proc = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True)
-        return proc.stdout.strip()
+        proc = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, timeout=120)
+        res = proc.stdout.strip()
+        if res and os.path.isfile(res):
+            return os.path.normpath(res)
     except Exception as e:
-        print(f"Erro ao abrir diálogo de arquivo: {e}")
-        return ""
+        print(f"Tkinter file dialog: {e}")
+
+    # Método 2: PowerShell OpenFileDialog nativo do Windows Forms (fallback confiável)
+    escaped_init = init_dir.replace("\\", "\\\\")
+    ps_script = (
+        "[System.Reflection.Assembly]::LoadWithPartialName('System.windows.forms') | Out-Null; "
+        "$f = New-Object System.Windows.Forms.OpenFileDialog; "
+        "$f.Title = 'Selecione o executável convbin.exe do RTKLIB'; "
+        "$f.Filter = 'Executáveis (*.exe)|*.exe|Todos os Arquivos (*.*)|*.*'; "
+        "$f.FileName = 'convbin.exe'; "
+        f"$f.InitialDirectory = '{escaped_init}'; "
+        "$f.ShowHelp = $false; "
+        "$top = New-Object System.Windows.Forms.Form; "
+        "$top.TopMost = $true; "
+        "if ($f.ShowDialog($top) -eq [System.Windows.Forms.DialogResult]::OK) { Write-Output $f.FileName } else { Write-Output '' }"
+    )
+    try:
+        proc2 = subprocess.run(["powershell", "-NoProfile", "-Command", ps_script], capture_output=True, text=True, timeout=120)
+        res2 = proc2.stdout.strip()
+        if res2 and os.path.isfile(res2):
+            return os.path.normpath(res2)
+    except Exception as e:
+        print(f"PowerShell file dialog: {e}")
+
+    return ""
 
 def parse_ibge_folder(folder_path):
     """Verifica e extrai resultados do IBGE-PPP se já existirem na pasta."""

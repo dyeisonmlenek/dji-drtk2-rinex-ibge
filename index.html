@@ -1924,8 +1924,15 @@
   }
 
   async function handleSelectConvbinMain() {
+    const btn = document.getElementById('btnBrowseConvbinMain');
+    const oldHtml = btn ? btn.innerHTML : '📂 Procurar';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '⏳ Aguardando...';
+    }
     try {
       const res = await fetch('/api/select-convbin', { method: 'POST' });
+      if (!res.ok) throw new Error('Erro de resposta do servidor: ' + res.status);
       const data = await res.json();
       if (data.path) {
         localStorage.setItem('convbin_path', data.path);
@@ -1933,18 +1940,38 @@
         if (input) input.value = data.path;
         const cfgInput = document.getElementById('cfgConvbinPath');
         if (cfgInput) cfgInput.value = data.path;
+        await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ convbin_path: data.path })
+        });
       }
       if (data.status) {
         updateRtklibUI(data.status);
       }
     } catch (e) {
       console.error('Erro ao selecionar convbin:', e);
+      alert('Não foi possível acionar o seletor de arquivos pelo servidor local.\n' +
+            'Verifique se a janela preta do "iniciar_conversor.bat" está aberta.\n' +
+            'Você também pode colar ou digitar o caminho completo do convbin.exe diretamente no campo.');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = oldHtml;
+      }
     }
   }
 
   async function handleSelectConvbinInSettings() {
+    const btn = document.getElementById('btnBrowseConvbinSettings');
+    const oldHtml = btn ? btn.innerHTML : '📂 Procurar';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '⏳ Aguardando...';
+    }
     try {
       const res = await fetch('/api/select-convbin', { method: 'POST' });
+      if (!res.ok) throw new Error('Erro de resposta do servidor: ' + res.status);
       const data = await res.json();
       if (data.path) {
         localStorage.setItem('convbin_path', data.path);
@@ -1952,6 +1979,11 @@
         if (cfgInput) cfgInput.value = data.path;
         const input = document.getElementById('convbinPath');
         if (input) input.value = data.path;
+        await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ convbin_path: data.path })
+        });
       }
       if (data.status) {
         updateRtklibUI(data.status);
@@ -1967,12 +1999,26 @@
       }
     } catch (e) {
       console.error('Erro ao selecionar convbin:', e);
+      alert('Não foi possível acionar o seletor de arquivos pelo servidor local.\n' +
+            'Verifique se a janela do servidor está aberta, ou cole o caminho do convbin.exe manualmente no campo.');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = oldHtml;
+      }
     }
   }
 
   async function handleSelectConvbinFromModal() {
+    const btn = document.getElementById('btnBrowseConvbinModal');
+    const oldHtml = btn ? btn.innerHTML : '<span>📂</span> Selecionar convbin.exe no Computador';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳</span> Aguardando seleção de arquivo...';
+    }
     try {
       const res = await fetch('/api/select-convbin', { method: 'POST' });
+      if (!res.ok) throw new Error('Erro de resposta do servidor: ' + res.status);
       const data = await res.json();
       if (data.path) {
         localStorage.setItem('convbin_path', data.path);
@@ -1980,6 +2026,11 @@
         if (input) input.value = data.path;
         const cfgInput = document.getElementById('cfgConvbinPath');
         if (cfgInput) cfgInput.value = data.path;
+        await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ convbin_path: data.path })
+        });
       }
       if (data.status) {
         updateRtklibUI(data.status);
@@ -1990,6 +2041,13 @@
       }
     } catch (e) {
       console.error('Erro ao selecionar convbin no modal:', e);
+      alert('Não foi possível abrir o diálogo de seleção de arquivo pelo servidor local.\n' +
+            'Certifique-se de que o servidor local está em execução.');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = oldHtml;
+      }
     }
   }
 
@@ -3385,7 +3443,7 @@ init();
             <label>Caminho do convbin.exe:</label>
             <div style="display: flex; gap: 0.5rem; align-items: center; margin-top: 0.25rem;">
               <input type="text" id="cfgConvbinPath" placeholder="Ex: C:\...\bin\convbin.exe" style="flex: 1; font-family: monospace; font-size: 0.82rem;">
-              <button type="button" onclick="handleSelectConvbinInSettings()" style="padding: 0.5rem 0.85rem; border-radius: 8px; border: 1px solid var(--card-border); background: #1e293b; color: #fff; font-size: 0.8rem; cursor: pointer; white-space: nowrap;">
+              <button type="button" id="btnBrowseConvbinSettings" onclick="handleSelectConvbinInSettings()" style="padding: 0.5rem 0.85rem; border-radius: 8px; border: 1px solid var(--card-border); background: #1e293b; color: #fff; font-size: 0.8rem; cursor: pointer; white-space: nowrap;">
                 📂 Procurar
               </button>
               <button type="button" onclick="testRtklibPath()" style="padding: 0.5rem 0.85rem; border-radius: 8px; border: 1px solid #059669; background: #065f46; color: #fff; font-size: 0.8rem; font-weight: 600; cursor: pointer; white-space: nowrap;">
@@ -3431,7 +3489,7 @@ init();
           <a href="http://www.rtklib.com/" target="_blank" class="btn-primary" style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; text-decoration: none; padding: 0.75rem; font-size: 0.9rem; font-weight: 600; text-align: center;">
             <span>📥</span> Abrir site do RTKLIB (Download Oficial)
           </a>
-          <button type="button" onclick="handleSelectConvbinFromModal()" style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem; background: #2563eb; color: #fff; border: 1px solid #3b82f6; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s;">
+          <button type="button" id="btnBrowseConvbinModal" onclick="handleSelectConvbinFromModal()" style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem; background: #2563eb; color: #fff; border: 1px solid #3b82f6; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s;">
             <span>📂</span> Selecionar convbin.exe no Computador
           </button>
           <a href="https://github.com/aeropixel/dji-drtk2-rinex-ibge/blob/main/bin/README.md" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; text-decoration: none; padding: 0.65rem; background: transparent; color: #94a3b8; border: 1px solid var(--card-border); border-radius: 8px; font-size: 0.85rem; font-weight: 500; text-align: center;">
