@@ -1,38 +1,5 @@
-# Byte-compiled / optimized / DLL files
+bin/convbin.exe
+RESULTADOS_PPP/
 __pycache__/
-*.py[cod]
-*$py.class
-
-# Temporary and log files
-*.log
-*.tmp
-*.temp
-scratch/
-
-# Local processing outputs & survey data (nunca enviar dados brutos de campo para o Git)
-*.pos
-*.pos.stat
-*.dat
-*.DAT
-*.rtcm3
-*.zip
-*.kml
-*.pdf
-*.[0-9][0-9]o
-*.[0-9][0-9]n
-*.[0-9][0-9]p
-*.[0-9][0-9]g
-*.[0-9][0-9]h
-*.[0-9][0-9]q
-*.[0-9][0-9]c
-PROCESSO_IBGE_PPP/
-RESULTADOS_IBGE/
-
-# OS & Editor files
-.DS_Store
-Thumbs.db
-desktop.ini
-.vscode/
-.idea/
-*.sublime-workspace
-*.sublime-project
+*.pyc
+.venv/

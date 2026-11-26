@@ -1,4 +1,4 @@
-# Dependências essenciais do Conversor DJI D-RTK 2 para RINEX / IBGE-PPP
 pillow>=9.5.0
 qrcode>=7.4.2
 playwright>=1.40.0
+requests>=2.31.0

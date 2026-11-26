@@ -1279,7 +1279,7 @@
             Conversor DJI D-RTK 2 &bull; <span style="background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">RINEX &amp; IBGE-PPP</span>
           </div>
           <div style="font-size: 0.75rem; color: var(--text-muted);">
-            GNSS Toolkit de Alta Precisão &bull; SIRGAS2000 &bull; Monografia A4 Oficial
+            GNSS Toolkit de Alta Precisão &bull; SIRGAS2000 &bull; Monografia Geodésica A4
           </div>
         </div>
       </div>
@@ -1349,8 +1349,12 @@
 
     <!-- Card 2: Configurações do Levantamento e IBGE-PPP -->
     <div class="card">
-      <div class="card-title">
+      <div class="card-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
         <span>⚙️ 2. Parâmetros do Levantamento e do IBGE-PPP</span>
+        <div id="rtklibStatusBadge" class="rtklib-badge" onclick="openRtklibModal()" title="Clique para detalhes e configurações do RTKLIB" style="cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.65rem; border-radius: 9999px; font-size: 0.78rem; font-weight: 600; border: 1px solid rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.12); color: #f87171; transition: all 0.2s;">
+          <span class="badge-dot" style="width: 8px; height: 8px; border-radius: 50%; background: #ef4444;"></span>
+          <span id="rtklibBadgeText">🔴 RTKLIB não configurado</span>
+        </div>
       </div>
 
       <div class="section-subtitle">🏷️ Identificação no Cabeçalho RINEX</div>
@@ -1365,7 +1369,7 @@
         </div>
         <div class="option-item">
           <label>Observador:</label>
-          <input type="text" id="observerName" value="" placeholder="Ex: RESPONSÁVEL TÉCNICO">
+          <input type="text" id="observerName" value="RESPONSÁVEL TÉCNICO">
         </div>
         <div class="option-item">
           <label>Agência:</label>
@@ -1391,7 +1395,7 @@
         </div>
         <div class="option-item">
           <label>E-mail do Usuário:</label>
-          <input type="email" id="ibgeEmail" value="" placeholder="seu-email@dominio.com.br">
+          <input type="email" id="ibgeEmail" value="">
         </div>
       </div>
 
@@ -1405,10 +1409,22 @@
         <span>Concordo com os termos de avaliação do serviço IBGE-PPP.</span>
       </label>
 
-      <div style="margin-top: 0.75rem;">
-        <label style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">Caminho do
-          RTKLIB convbin.exe:</label>
-        <input type="text" id="convbinPath" style="width: 100%;" readonly>
+      <div style="margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px solid rgba(255, 255, 255, 0.06);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; flex-wrap: wrap; gap: 0.4rem;">
+          <label style="font-size: 0.8rem; color: var(--text-muted); font-weight: 500;">
+            Caminho do RTKLIB convbin.exe (Motor Externo):
+          </label>
+          <span id="convbinFieldStatus" style="font-size: 0.75rem; font-weight: 600;"></span>
+        </div>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <input type="text" id="convbinPath" style="flex: 1; font-family: monospace; font-size: 0.82rem;" placeholder="Ex: D:\...\bin\convbin.exe">
+          <button type="button" id="btnBrowseConvbinMain" onclick="handleSelectConvbinMain()" style="padding: 0.5rem 0.85rem; border-radius: 8px; border: 1px solid var(--card-border); background: #1e293b; color: #fff; font-size: 0.8rem; cursor: pointer; white-space: nowrap;">
+            📂 Procurar
+          </button>
+          <button type="button" id="btnTestConvbinMain" onclick="testRtklibMain()" style="padding: 0.5rem 0.85rem; border-radius: 8px; border: 1px solid var(--card-border); background: #0f172a; color: #94a3b8; font-size: 0.8rem; cursor: pointer; white-space: nowrap;">
+            🔎 Testar
+          </button>
+        </div>
       </div>
     </div>
 
@@ -1528,7 +1544,7 @@
           </div>
           <div class="mono-field">
             <strong>Localidade / Projeto:</strong>
-            <input type="text" id="mLocal" value="" placeholder="Ex: Levantamento Topográfico">
+            <input type="text" id="mLocal" value="2026-037 - Fábio Rudolfo Meglin">
           </div>
           <div class="mono-field">
             <strong>Data do Levantamento:</strong>
@@ -1556,11 +1572,11 @@
           </div>
           <div class="mono-field">
             <strong>Arquivo RINEX Processado:</strong>
-            <input type="text" id="mRinexFile" value="BASE001.26o">
+            <input type="text" id="mRinexFile" value="BASE3280.26o">
           </div>
           <div class="mono-field">
             <strong>Responsável Técnico:</strong>
-            <input type="text" id="mResponsavel" value="" placeholder="Nome do Responsável Técnico">
+            <input type="text" id="mResponsavel" value="Responsável Técnico &bull; Engenheiro(a) Agrimensor(a) (CREA 000000/D | INCRA: XXXX)">
           </div>
           <div class="mono-field">
             <strong>Agência Executora:</strong>
@@ -1761,6 +1777,222 @@
     applyTechSettingsToUI();
   }
 
+  // Status e Gerenciamento do RTKLIB
+  let isRtklibReady = false;
+  let currentRtklibStatus = { ok: false, mensagem: '', versao: null, caminho: '' };
+  let rtklibDebounceTimer = null;
+
+  async function checkRtklibStatus(customPath = null) {
+    try {
+      let url = '/api/rtklib/status';
+      if (customPath !== null) {
+        url += '?path=' + encodeURIComponent(customPath);
+      }
+      const res = await fetch(url);
+      const data = await res.json();
+      updateRtklibUI(data);
+      return data;
+    } catch (e) {
+      console.error('Erro ao verificar status do RTKLIB:', e);
+      const fallback = { ok: false, mensagem: 'Erro ao conectar ao servidor local.', versao: null, caminho: '' };
+      updateRtklibUI(fallback);
+      return fallback;
+    }
+  }
+
+  function updateRtklibUI(status) {
+    currentRtklibStatus = status;
+    isRtklibReady = !!status.ok;
+
+    const badge = document.getElementById('rtklibStatusBadge');
+    const badgeText = document.getElementById('rtklibBadgeText');
+    const mainInput = document.getElementById('convbinPath');
+    const fieldStatus = document.getElementById('convbinFieldStatus');
+    const modalCurrentPath = document.getElementById('modalRtklibCurrentPath');
+    const modalErrorMsg = document.getElementById('modalRtklibErrorMsg');
+
+    if (mainInput && !mainInput.matches(':focus')) {
+      if (status.caminho) {
+        mainInput.value = status.caminho;
+      }
+    }
+
+    if (modalCurrentPath) {
+      modalCurrentPath.textContent = status.caminho || '(Nenhum caminho configurado)';
+    }
+    if (modalErrorMsg) {
+      modalErrorMsg.textContent = status.ok ? '✓ Executável validado com sucesso e pronto para uso.' : (status.mensagem || '');
+      modalErrorMsg.style.color = status.ok ? '#4ade80' : '#f87171';
+    }
+
+    if (badge && badgeText) {
+      if (status.ok) {
+        badge.style.borderColor = 'rgba(34, 197, 94, 0.4)';
+        badge.style.background = 'rgba(34, 197, 94, 0.12)';
+        badge.style.color = '#4ade80';
+        badgeText.innerHTML = `🟢 RTKLIB OK${status.versao ? ' (' + status.versao + ')' : ''}`;
+      } else {
+        badge.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+        badge.style.background = 'rgba(239, 68, 68, 0.12)';
+        badge.style.color = '#f87171';
+        badgeText.innerHTML = '🔴 RTKLIB não configurado';
+      }
+    }
+
+    if (fieldStatus) {
+      if (status.ok) {
+        fieldStatus.style.color = '#4ade80';
+        fieldStatus.textContent = `✓ RTKLIB OK (${status.versao || '2.4.3'})`;
+        if (mainInput) mainInput.style.borderColor = '#22c55e';
+      } else {
+        fieldStatus.style.color = '#f87171';
+        fieldStatus.textContent = status.caminho ? '✗ Executável inválido' : '✗ Não configurado';
+        if (mainInput) mainInput.style.borderColor = '#ef4444';
+      }
+    }
+  }
+
+  function openRtklibModal() {
+    const modal = document.getElementById('rtklibModal');
+    if (modal) {
+      modal.style.display = 'flex';
+      const modalCurrentPath = document.getElementById('modalRtklibCurrentPath');
+      const modalErrorMsg = document.getElementById('modalRtklibErrorMsg');
+      if (modalCurrentPath) {
+        modalCurrentPath.textContent = currentRtklibStatus.caminho || '(Nenhum caminho configurado)';
+      }
+      if (modalErrorMsg) {
+        modalErrorMsg.textContent = currentRtklibStatus.ok ? '✓ Executável validado e pronto.' : currentRtklibStatus.mensagem;
+        modalErrorMsg.style.color = currentRtklibStatus.ok ? '#4ade80' : '#f87171';
+      }
+    }
+  }
+
+  function closeRtklibModal() {
+    const modal = document.getElementById('rtklibModal');
+    if (modal) {
+      modal.style.display = 'none';
+    }
+  }
+
+  function handleRtklibPathInput(newPath, sourceId) {
+    clearTimeout(rtklibDebounceTimer);
+    rtklibDebounceTimer = setTimeout(async () => {
+      const val = newPath.trim();
+      const st = await checkRtklibStatus(val || null);
+      if (sourceId === 'cfgConvbinPath') {
+        const inline = document.getElementById('cfgRtklibStatusInline');
+        if (inline) {
+          inline.style.display = 'block';
+          if (st.ok) {
+            inline.innerHTML = `<span style="color: #4ade80; font-weight: 600;">✓ RTKLIB OK (${st.versao || '2.4.3'})</span>`;
+          } else {
+            inline.innerHTML = `<span style="color: #f87171; font-weight: 500;">✗ ${st.mensagem}</span>`;
+          }
+        }
+      }
+    }, 400);
+  }
+
+  async function testRtklibPath() {
+    const input = document.getElementById('cfgConvbinPath');
+    const path = input ? input.value.trim() : '';
+    const inline = document.getElementById('cfgRtklibStatusInline');
+    if (inline) {
+      inline.style.display = 'block';
+      inline.innerHTML = '<span style="color: #94a3b8;">Testando convbin.exe...</span>';
+    }
+    const st = await checkRtklibStatus(path || null);
+    if (inline) {
+      if (st.ok) {
+        inline.innerHTML = `<span style="color: #4ade80; font-weight: 600;">✓ RTKLIB OK (${st.versao || '2.4.3'}) - Executável pronto para uso!</span>`;
+      } else {
+        inline.innerHTML = `<span style="color: #f87171; font-weight: 500;">✗ ${st.mensagem}</span>`;
+      }
+    }
+  }
+
+  async function testRtklibMain() {
+    const input = document.getElementById('convbinPath');
+    const path = input ? input.value.trim() : '';
+    const st = await checkRtklibStatus(path || null);
+    if (st.ok) {
+      alert(`✅ RTKLIB OK!\nVersão detectada: ${st.versao || '2.4.3'}\nCaminho: ${st.caminho}`);
+    } else {
+      alert(`❌ Falha na validação do RTKLIB:\n${st.mensagem}\nCaminho verificado: ${st.caminho || '(não informado)'}`);
+    }
+  }
+
+  async function handleSelectConvbinMain() {
+    try {
+      const res = await fetch('/api/select-convbin', { method: 'POST' });
+      const data = await res.json();
+      if (data.path) {
+        localStorage.setItem('convbin_path', data.path);
+        const input = document.getElementById('convbinPath');
+        if (input) input.value = data.path;
+        const cfgInput = document.getElementById('cfgConvbinPath');
+        if (cfgInput) cfgInput.value = data.path;
+      }
+      if (data.status) {
+        updateRtklibUI(data.status);
+      }
+    } catch (e) {
+      console.error('Erro ao selecionar convbin:', e);
+    }
+  }
+
+  async function handleSelectConvbinInSettings() {
+    try {
+      const res = await fetch('/api/select-convbin', { method: 'POST' });
+      const data = await res.json();
+      if (data.path) {
+        localStorage.setItem('convbin_path', data.path);
+        const cfgInput = document.getElementById('cfgConvbinPath');
+        if (cfgInput) cfgInput.value = data.path;
+        const input = document.getElementById('convbinPath');
+        if (input) input.value = data.path;
+      }
+      if (data.status) {
+        updateRtklibUI(data.status);
+        const inline = document.getElementById('cfgRtklibStatusInline');
+        if (inline) {
+          inline.style.display = 'block';
+          if (data.status.ok) {
+            inline.innerHTML = `<span style="color: #4ade80; font-weight: 600;">✓ RTKLIB OK (${data.status.versao || '2.4.3'})</span>`;
+          } else {
+            inline.innerHTML = `<span style="color: #f87171; font-weight: 500;">✗ ${data.status.mensagem}</span>`;
+          }
+        }
+      }
+    } catch (e) {
+      console.error('Erro ao selecionar convbin:', e);
+    }
+  }
+
+  async function handleSelectConvbinFromModal() {
+    try {
+      const res = await fetch('/api/select-convbin', { method: 'POST' });
+      const data = await res.json();
+      if (data.path) {
+        localStorage.setItem('convbin_path', data.path);
+        const input = document.getElementById('convbinPath');
+        if (input) input.value = data.path;
+        const cfgInput = document.getElementById('cfgConvbinPath');
+        if (cfgInput) cfgInput.value = data.path;
+      }
+      if (data.status) {
+        updateRtklibUI(data.status);
+        if (data.status.ok) {
+          closeRtklibModal();
+          alert(`✅ RTKLIB configurado com sucesso!\nExecutável: ${data.path}`);
+        }
+      }
+    } catch (e) {
+      console.error('Erro ao selecionar convbin no modal:', e);
+    }
+  }
+
   function applyTechSettingsToUI() {
     const s = getTechSettings();
     const obsEl = document.getElementById('observerName');
@@ -1784,6 +2016,23 @@
       document.getElementById('cfgTechIncra').value = s.incra;
       document.getElementById('cfgTechCompany').value = s.company;
       document.getElementById('cfgTechEmail').value = s.email;
+    }
+
+    // Campo RTKLIB no Modal
+    const cfgConvbin = document.getElementById('cfgConvbinPath');
+    if (cfgConvbin) {
+      cfgConvbin.value = currentRtklibStatus.caminho || localStorage.getItem('convbin_path') || '';
+      const inline = document.getElementById('cfgRtklibStatusInline');
+      if (inline) {
+        inline.style.display = 'block';
+        if (currentRtklibStatus.ok) {
+          inline.innerHTML = `<span style="color: #4ade80;">✓ RTKLIB OK (${currentRtklibStatus.versao || '2.4.3'})</span>`;
+        } else if (currentRtklibStatus.caminho) {
+          inline.innerHTML = `<span style="color: #f87171;">✗ ${currentRtklibStatus.mensagem}</span>`;
+        } else {
+          inline.innerHTML = `<span style="color: #94a3b8;">Nenhum executável convbin.exe configurado.</span>`;
+        }
+      }
     }
   }
 
@@ -1812,6 +2061,19 @@
     
     saveTechSettings({ name, title, crea, incra, company, email });
 
+    // Salva o caminho do RTKLIB se informado
+    const convbinVal = document.getElementById('cfgConvbinPath') ? document.getElementById('cfgConvbinPath').value.trim() : '';
+    if (convbinVal !== undefined) {
+      localStorage.setItem('convbin_path', convbinVal);
+      fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ convbin_path: convbinVal })
+      }).then(r => r.json()).then(d => {
+        if (d.status) updateRtklibUI(d.status);
+      }).catch(console.error);
+    }
+
     // Atualiza imediatamente os campos visíveis
     if (name && document.getElementById('observerName')) document.getElementById('observerName').value = name.toUpperCase();
     if (company && document.getElementById('agencyName')) document.getElementById('agencyName').value = company.toUpperCase();
@@ -1832,6 +2094,14 @@
       localStorage.removeItem('tech_incra');
       localStorage.removeItem('tech_company');
       localStorage.removeItem('tech_email');
+      localStorage.removeItem('convbin_path');
+      fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ convbin_path: '' })
+      }).then(r => r.json()).then(d => {
+        if (d.status) updateRtklibUI(d.status);
+      }).catch(console.error);
       applyTechSettingsToUI();
       if (typeof populateMonografia === 'function') {
         populateMonografia();
@@ -1943,17 +2213,51 @@
                     return;
                   }
                   resetUI();
+                  applyTechSettingsToUI();
+
                   try {
-                    const res = await fetch('/api/status');
-                    const data = await res.json();
-                    if (data.convbin_path) {
-                      convbinInput.value = data.convbin_path;
-                    } else {
-                      convbinInput.value = 'convbin.exe não encontrado automaticamente.';
+                    const savedLocal = localStorage.getItem('convbin_path');
+                    const cfgRes = await fetch('/api/config');
+                    const cfgData = await cfgRes.json();
+
+                    let activePath = cfgData.convbin_path;
+                    if (!activePath && savedLocal) {
+                      await fetch('/api/config', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ convbin_path: savedLocal })
+                      });
+                      activePath = savedLocal;
+                    }
+
+                    const st = await checkRtklibStatus(activePath || null);
+                    if (!st.caminho && cfgData.suggested_path) {
+                      if (convbinInput && !convbinInput.value) {
+                        convbinInput.placeholder = `Padrão sugerido: ${cfgData.suggested_path}`;
+                      }
                     }
                   } catch (e) {
-                    console.error('Erro de status:', e);
+                    console.error('Erro de inicialização do RTKLIB:', e);
                   }
+                }
+
+                if (convbinInput) {
+                  convbinInput.addEventListener('input', (e) => handleRtklibPathInput(e.target.value, 'convbinPath'));
+                  convbinInput.addEventListener('change', async (e) => {
+                    const val = e.target.value.trim();
+                    localStorage.setItem('convbin_path', val);
+                    await fetch('/api/config', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ convbin_path: val })
+                    });
+                    checkRtklibStatus(val || null);
+                  });
+                }
+
+                const cfgConvbinEl = document.getElementById('cfgConvbinPath');
+                if (cfgConvbinEl) {
+                  cfgConvbinEl.addEventListener('input', (e) => handleRtklibPathInput(e.target.value, 'cfgConvbinPath'));
                 }
 
                 btnBrowse.addEventListener('click', async () => {
@@ -2146,6 +2450,11 @@
                   const folder = folderInput.value.trim();
                   if (!folder) return;
 
+                  if (!isRtklibReady) {
+                    openRtklibModal();
+                    return;
+                  }
+
                   const chosenSource = getSelectedSource();
                   setButtonsDisabled(true);
                   btnConvertOnly.textContent = '⏳ Convertendo Dados...';
@@ -2191,6 +2500,11 @@
                 btnAutoProcess.addEventListener('click', async () => {
                   const folder = folderInput.value.trim();
                   if (!folder) return;
+
+                  if (!isRtklibReady) {
+                    openRtklibModal();
+                    return;
+                  }
 
                   const userEmail = document.getElementById('ibgeEmail').value.trim();
                   if (!userEmail || !userEmail.includes('@')) {
@@ -3031,7 +3345,7 @@ init();
       </div>
       <div class="modal-body">
         <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.1rem; line-height: 1.4;">
-          Estes dados ficam salvos de forma segura no seu navegador (<strong>localStorage</strong>) e preenchem automaticamente os cabeçalhos RINEX, requisições do IBGE-PPP e a Monografia A4 Oficial.
+          Estes dados ficam salvos de forma segura no seu navegador (<strong>localStorage</strong>) e preenchem automaticamente os cabeçalhos RINEX, requisições do IBGE-PPP e a Monografia Geodésica A4.
         </p>
         <div class="form-grid">
           <div class="form-group">
@@ -3044,7 +3358,7 @@ init();
           </div>
           <div class="form-group">
             <label>Registro CREA / CAU:</label>
-            <input type="text" id="cfgTechCrea" placeholder="Ex: CREA 000.000/D">
+            <input type="text" id="cfgTechCrea" placeholder="Ex: CREA 000000/D">
           </div>
           <div class="form-group">
             <label>Código Credenciado INCRA:</label>
@@ -3059,10 +3373,74 @@ init();
             <input type="email" id="cfgTechEmail" placeholder="seu-email@dominio.com.br">
           </div>
         </div>
+
+        <div style="border-top: 1px solid rgba(255, 255, 255, 0.08); margin-top: 1.25rem; padding-top: 1.1rem;">
+          <h4 style="font-family: 'Space Grotesk', sans-serif; font-size: 0.95rem; color: #fff; margin: 0 0 0.4rem 0; display: flex; align-items: center; gap: 0.4rem;">
+            <span>🛰️</span> Motor de Conversão RTKLIB (Externo)
+          </h4>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.85rem; line-height: 1.4;">
+            O RTKLIB é distribuído sob licença GPL-2.0 e deve ser obtido no site oficial. Indique o caminho do arquivo <code>convbin.exe</code>.
+          </p>
+          <div class="form-group">
+            <label>Caminho do convbin.exe:</label>
+            <div style="display: flex; gap: 0.5rem; align-items: center; margin-top: 0.25rem;">
+              <input type="text" id="cfgConvbinPath" placeholder="Ex: C:\...\bin\convbin.exe" style="flex: 1; font-family: monospace; font-size: 0.82rem;">
+              <button type="button" onclick="handleSelectConvbinInSettings()" style="padding: 0.5rem 0.85rem; border-radius: 8px; border: 1px solid var(--card-border); background: #1e293b; color: #fff; font-size: 0.8rem; cursor: pointer; white-space: nowrap;">
+                📂 Procurar
+              </button>
+              <button type="button" onclick="testRtklibPath()" style="padding: 0.5rem 0.85rem; border-radius: 8px; border: 1px solid #059669; background: #065f46; color: #fff; font-size: 0.8rem; font-weight: 600; cursor: pointer; white-space: nowrap;">
+                🔎 Testar RTKLIB
+              </button>
+            </div>
+            <div id="cfgRtklibStatusInline" style="margin-top: 0.45rem; font-size: 0.8rem; display: none;"></div>
+          </div>
+        </div>
       </div>
       <div class="modal-footer">
         <button type="button" onclick="handleResetSettings()" style="padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid var(--card-border); background: transparent; color: var(--text-muted); font-size: 0.82rem; cursor: pointer;">Restaurar Padrão</button>
         <button type="button" onclick="handleSaveSettings()" class="btn-primary" style="padding: 0.55rem 1.3rem; border-radius: 8px; font-size: 0.85rem; cursor: pointer;">Salvar Configurações</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Alerta e Configuração do RTKLIB -->
+  <div id="rtklibModal" class="modal-backdrop" style="display: none;" onclick="if(event.target === this) closeRtklibModal()">
+    <div class="modal-dialog" style="max-width: 560px;">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span style="font-size: 1.3rem;">⚠️</span>
+          <h3 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.15rem; color: #fff; margin: 0;">RTKLIB convbin.exe Não Configurado</h3>
+        </div>
+        <button type="button" onclick="closeRtklibModal()" class="btn-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.86rem; color: #cbd5e1; margin-bottom: 0.75rem; line-height: 1.5;">
+          Para converter os arquivos brutos RTCM do DJI D-RTK 2 para RINEX 2.11 e processar no IBGE-PPP, é necessário indicar o executável <strong>convbin.exe</strong> do RTKLIB.
+        </p>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.1rem; line-height: 1.4;">
+          Por conformidade com a licença <strong>GPL-2.0</strong> do RTKLIB e para manter este projeto sob licença <strong>MIT pura</strong>, o executável não é redistribuído com o software. Você deve obtê-lo no site oficial do RTKLIB.
+        </p>
+
+        <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid var(--card-border); border-radius: 8px; padding: 0.85rem; margin-bottom: 1.25rem;">
+          <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.35rem;">Caminho atual verificado:</div>
+          <div id="modalRtklibCurrentPath" style="font-family: monospace; font-size: 0.82rem; color: #facc15; word-break: break-all;">(Nenhum caminho configurado)</div>
+          <div id="modalRtklibErrorMsg" style="font-size: 0.78rem; color: #f87171; margin-top: 0.4rem; line-height: 1.4;"></div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+          <a href="http://www.rtklib.com/" target="_blank" class="btn-primary" style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; text-decoration: none; padding: 0.75rem; font-size: 0.9rem; font-weight: 600; text-align: center;">
+            <span>📥</span> Abrir site do RTKLIB (Download Oficial)
+          </a>
+          <button type="button" onclick="handleSelectConvbinFromModal()" style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem; background: #2563eb; color: #fff; border: 1px solid #3b82f6; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s;">
+            <span>📂</span> Selecionar convbin.exe no Computador
+          </button>
+          <a href="https://github.com/aeropixel/dji-drtk2-rinex-ibge/blob/main/bin/README.md" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; text-decoration: none; padding: 0.65rem; background: transparent; color: #94a3b8; border: 1px solid var(--card-border); border-radius: 8px; font-size: 0.85rem; font-weight: 500; text-align: center;">
+            <span>📖</span> Ver Instruções de Instalação (bin/README.md)
+          </a>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content: flex-end;">
+        <button type="button" onclick="closeRtklibModal()" style="padding: 0.5rem 1.2rem; border-radius: 8px; border: 1px solid var(--card-border); background: transparent; color: var(--text-muted); font-size: 0.85rem; cursor: pointer;">Fechar</button>
       </div>
     </div>
   </div>

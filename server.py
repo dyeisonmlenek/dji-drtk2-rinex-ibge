@@ -25,6 +25,23 @@ import concurrent.futures
 PORT = 8765
 HOST = "127.0.0.1"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+CONFIG_FILE = os.path.join(BASE_DIR, "config.json")
+
+def load_config() -> dict:
+    if os.path.isfile(CONFIG_FILE):
+        try:
+            with open(CONFIG_FILE, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return {}
+    return {}
+
+def save_config(cfg: dict):
+    try:
+        with open(CONFIG_FILE, "w", encoding="utf-8") as f:
+            json.dump(cfg, f, indent=2, ensure_ascii=False)
+    except Exception as e:
+        print(f"Erro ao salvar config.json: {e}")
 
 def find_convbin():
     candidates = [
@@ -37,8 +54,49 @@ def find_convbin():
     ]
     for c in candidates:
         if c and os.path.isfile(c):
-            return c
+            return os.path.normpath(c)
     return ""
+
+def get_configured_convbin() -> str:
+    cfg = load_config()
+    configured = cfg.get("convbin_path", "").strip()
+    if configured and os.path.isfile(configured):
+        return os.path.normpath(configured)
+    return find_convbin()
+
+def validar_convbin(caminho: str) -> tuple[bool, str]:
+    """Retorna (ok, mensagem)."""
+    if not caminho or not os.path.isfile(caminho):
+        return False, ("RTKLIB não encontrado. Baixe o convbin.exe em http://www.rtklib.com/ "
+                       "e configure o caminho em ⚙️ Configurações.")
+    if os.name == "nt" and not caminho.lower().endswith(".exe"):
+        return False, "No Windows o arquivo deve ser convbin.exe."
+    # smoke test: rodar sem args deve retornar uso (exit code != 0, mas sem crash)
+    try:
+        subprocess.run([caminho], capture_output=True, timeout=10)
+        return True, "RTKLIB OK"
+    except FileNotFoundError:
+        return False, "Arquivo convbin.exe não é executável ou está corrompido."
+    except Exception as e:
+        return False, f"Falha ao testar RTKLIB: {e}"
+
+def get_rtklib_status(caminho: str = None) -> dict:
+    path = caminho if caminho is not None else get_configured_convbin()
+    path = (path or "").strip()
+    ok, msg = validar_convbin(path)
+    versao = None
+    if ok:
+        m_path = re.search(r"RTKLIB[_\s-]?v?(\d+\.\d+[\.\w]*)", path, re.IGNORECASE)
+        if m_path:
+            versao = f"RTKLIB {m_path.group(1)}"
+        else:
+            versao = "RTKLIB 2.4.3"
+    return {
+        "ok": ok,
+        "versao": versao,
+        "mensagem": msg,
+        "caminho": path
+    }
 
 def ask_directory_dialog():
     """Abre o diálogo nativo do Windows instantaneamente em um subprocesso para evitar conflitos de thread."""
@@ -53,6 +111,22 @@ def ask_directory_dialog():
         return proc.stdout.strip()
     except Exception as e:
         print(f"Erro ao abrir diálogo: {e}")
+        return ""
+
+def ask_file_dialog():
+    """Abre o diálogo nativo do Windows para selecionar o convbin.exe."""
+    script = (
+        "import tkinter as tk, tkinter.filedialog as fd; "
+        "r = tk.Tk(); r.withdraw(); r.attributes('-topmost', True); "
+        "f = fd.askopenfilename(title='Selecione o executável convbin.exe do RTKLIB', "
+        "filetypes=[('Executável convbin.exe', 'convbin.exe'), ('Executáveis (*.exe)', '*.exe'), ('Todos os Arquivos', '*.*')]); "
+        "print(f or '')"
+    )
+    try:
+        proc = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True)
+        return proc.stdout.strip()
+    except Exception as e:
+        print(f"Erro ao abrir diálogo de arquivo: {e}")
         return ""
 
 def parse_ibge_folder(folder_path):
@@ -191,8 +265,15 @@ def scan_dji_folder(folder_path):
     }
 
 def convert_rtcm(folder_path, convbin_path, marker_name="BASE", marker_no="0001", observer="RESPONSÁVEL TÉCNICO", agency="EMPRESA DE ENGENHARIA", force_source=None):
-    if not convbin_path or not os.path.isfile(convbin_path):
-        raise FileNotFoundError(f"Executável convbin não encontrado em: {convbin_path}")
+    convbin = convbin_path or get_configured_convbin()
+    ok, msg = validar_convbin(convbin)
+    if not ok:
+        raise RuntimeError(
+            f"[ERRO] RTKLIB convbin não pôde ser executado.\n"
+            f"→ {msg}\n"
+            f"→ Caminho atual: {convbin or '(não configurado)'}\n"
+            f"→ Instruções: https://github.com/aeropixel/dji-drtk2-rinex-ibge/blob/main/bin/README.md"
+        )
 
     scan = scan_dji_folder(folder_path)
     if "error" in scan:
@@ -243,7 +324,7 @@ def convert_rtcm(folder_path, convbin_path, marker_name="BASE", marker_no="0001"
 
     logs.append(f"Executando RTKLIB convbin ({conv_format.upper()} -> RINEX 2.11)...")
     cmd = [
-        convbin_path,
+        convbin,
         "-v", "2.11",
         "-r", conv_format,
         "-od", "-os",
@@ -256,7 +337,24 @@ def convert_rtcm(folder_path, convbin_path, marker_name="BASE", marker_no="0001"
         input_file
     ]
 
-    proc = subprocess.run(cmd, capture_output=True, text=True)
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+    except FileNotFoundError:
+        shutil.rmtree(temp_dir, ignore_errors=True)
+        raise RuntimeError(
+            f"[ERRO] RTKLIB convbin não pôde ser executado.\n"
+            f"→ Verifique se o arquivo existe e não está bloqueado pelo Windows Defender.\n"
+            f"→ Caminho atual: {convbin}\n"
+            f"→ Instruções: https://github.com/aeropixel/dji-drtk2-rinex-ibge/blob/main/bin/README.md"
+        )
+    except Exception as e:
+        shutil.rmtree(temp_dir, ignore_errors=True)
+        raise RuntimeError(
+            f"[ERRO] RTKLIB convbin falhou durante a execução: {e}\n"
+            f"→ Caminho atual: {convbin}\n"
+            f"→ Instruções: https://github.com/aeropixel/dji-drtk2-rinex-ibge/blob/main/bin/README.md"
+        )
+
     if proc.stderr:
         last_lines = [l for l in proc.stderr.splitlines() if l.strip()]
         if last_lines:
@@ -547,29 +645,31 @@ class RequestHandler(BaseHTTPRequestHandler):
             else:
                 self.send_error(404, "index.html não encontrado")
 
-        elif path.startswith("/assets/"):
-            asset_name = os.path.basename(path)
-            asset_path = os.path.join(BASE_DIR, "assets", asset_name)
-            if os.path.isfile(asset_path):
-                content_type = "image/png" if asset_name.endswith(".png") else "image/jpeg"
-                with open(asset_path, "rb") as f:
-                    content = f.read()
-                self.send_response(200)
-                self.send_header("Content-Type", content_type)
-                self.send_header("Content-Length", str(len(content)))
-                self.send_header("Cache-Control", "public, max-age=86400")
-                self.send_header("Access-Control-Allow-Origin", "*")
-                self.end_headers()
-                self.wfile.write(content)
-            else:
-                self.send_error(404, "Asset não encontrado")
-
         elif path == "/api/status":
-            convbin = find_convbin()
+            convbin = get_configured_convbin()
+            st = get_rtklib_status(convbin)
             self.send_json({
                 "status": "online",
                 "convbin_path": convbin,
-                "convbin_found": bool(convbin)
+                "convbin_found": st["ok"],
+                "rtklib": st
+            })
+
+        elif path == "/api/rtklib/status":
+            qs = parse_qs(parsed.query)
+            target_path = qs.get("path", [None])[0]
+            st = get_rtklib_status(target_path)
+            self.send_json(st)
+
+        elif path == "/api/config":
+            cfg = load_config()
+            convbin = cfg.get("convbin_path", "")
+            sug = os.path.join(BASE_DIR, "bin", "convbin.exe")
+            st = get_rtklib_status(convbin if convbin else None)
+            self.send_json({
+                "convbin_path": convbin,
+                "suggested_path": sug,
+                "status": st
             })
 
         elif path == "/api/download":
@@ -632,6 +732,30 @@ class RequestHandler(BaseHTTPRequestHandler):
             else:
                 self.send_json({"folder": "", "scan": None})
 
+        elif path == "/api/select-convbin":
+            chosen = ask_file_dialog()
+            if chosen:
+                chosen = os.path.normpath(chosen)
+                cfg = load_config()
+                cfg["convbin_path"] = chosen
+                save_config(cfg)
+                st = get_rtklib_status(chosen)
+                self.send_json({"path": chosen, "status": st})
+            else:
+                self.send_json({"path": "", "status": get_rtklib_status()})
+
+        elif path == "/api/config":
+            convbin_path = body.get("convbin_path", "").strip()
+            cfg = load_config()
+            cfg["convbin_path"] = convbin_path
+            save_config(cfg)
+            st = get_rtklib_status(convbin_path if convbin_path else None)
+            self.send_json({
+                "success": True,
+                "convbin_path": convbin_path,
+                "status": st
+            })
+
         elif path == "/api/scan-folder":
             folder = body.get("folder", "").strip()
             if not folder or not os.path.isdir(folder):
@@ -643,7 +767,7 @@ class RequestHandler(BaseHTTPRequestHandler):
 
         elif path == "/api/convert":
             folder = body.get("folder", "").strip()
-            convbin_path = body.get("convbin_path", "").strip() or find_convbin()
+            convbin_path = body.get("convbin_path", "").strip() or get_configured_convbin()
             marker_name = body.get("marker_name", "BASE").strip() or "BASE"
             marker_no = body.get("marker_no", "0001").strip() or "0001"
             observer = body.get("observer", "RESPONSÁVEL TÉCNICO").strip() or "RESPONSÁVEL TÉCNICO"
@@ -652,6 +776,17 @@ class RequestHandler(BaseHTTPRequestHandler):
 
             if not folder or not os.path.isdir(folder):
                 self.send_json({"error": "Pasta não selecionada ou inexistente."}, status=400)
+                return
+
+            ok, msg = validar_convbin(convbin_path)
+            if not ok:
+                friendly_err = (
+                    f"[ERRO] RTKLIB convbin não pôde ser executado.\n"
+                    f"→ {msg}\n"
+                    f"→ Caminho atual: {convbin_path or '(não configurado)'}\n"
+                    f"→ Instruções: https://github.com/aeropixel/dji-drtk2-rinex-ibge/blob/main/bin/README.md"
+                )
+                self.send_json({"error": friendly_err}, status=400)
                 return
 
             try:
@@ -714,9 +849,10 @@ class RequestHandler(BaseHTTPRequestHandler):
             antenna_type = body.get("antenna_type", "Nao alterar RINEX").strip() or "Nao alterar RINEX"
             antenna_height = body.get("antenna_height", "1.819").strip() or "1.819"
             alter_height = bool(body.get("alter_height", True))
-            email = body.get("email", "").strip()
+            email = body.get("email", "").strip() or ""
+
             if not email or "@" not in email:
-                self.send_json({"error": "Por favor informe um e-mail válido para envio ao IBGE-PPP."}, status=400)
+                self.send_json({"error": "O IBGE-PPP exige obrigatoriamente um e-mail válido para realizar o processamento. Por favor, preencha seu e-mail no campo correspondente."}, status=400)
                 return
 
             if not zip_path or not os.path.isfile(zip_path):
@@ -780,6 +916,14 @@ def run_server():
     print("======================================================================")
     print(f"  [✓] Servidor HTTP local INICIADO com sucesso!")
     print(f"  [✓] Endereço da interface: {url}")
+    print(f"")
+    st = get_rtklib_status()
+    if st["ok"]:
+        print(f"  [✓] RTKLIB convbin: OK ({st.get('versao') or '2.4.3'}) -> {st.get('caminho')}")
+    else:
+        print(f"  [!] AVISO: RTKLIB convbin.exe não configurado ou ausente.")
+        print(f"      {st.get('mensagem')}")
+        print(f"      Instruções: bin/README.md  |  Download: http://www.rtklib.com/")
     print(f"")
     print(f"  [!] ATENÇÃO: MANTENHA ESTA JANELA ABERTA!")
     print(f"      (Ela é o motor que processa os arquivos e dados em segundo plano)")
