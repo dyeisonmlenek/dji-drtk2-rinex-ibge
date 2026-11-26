@@ -313,7 +313,7 @@ def convert_rtcm(folder_path, convbin_path, marker_name="BASE", marker_no="0001"
             f"[ERRO] RTKLIB convbin não pôde ser executado.\n"
             f"→ {msg}\n"
             f"→ Caminho atual: {convbin or '(não configurado)'}\n"
-            f"→ Instruções: https://github.com/aeropixel/dji-drtk2-rinex-ibge/blob/main/bin/README.md"
+            f"→ Instruções: https://github.com/dyeisonmlenek/dji-drtk2-rinex-ibge/blob/main/bin/README.md"
         )
 
     scan = scan_dji_folder(folder_path)
@@ -386,14 +386,14 @@ def convert_rtcm(folder_path, convbin_path, marker_name="BASE", marker_no="0001"
             f"[ERRO] RTKLIB convbin não pôde ser executado.\n"
             f"→ Verifique se o arquivo existe e não está bloqueado pelo Windows Defender.\n"
             f"→ Caminho atual: {convbin}\n"
-            f"→ Instruções: https://github.com/aeropixel/dji-drtk2-rinex-ibge/blob/main/bin/README.md"
+            f"→ Instruções: https://github.com/dyeisonmlenek/dji-drtk2-rinex-ibge/blob/main/bin/README.md"
         )
     except Exception as e:
         shutil.rmtree(temp_dir, ignore_errors=True)
         raise RuntimeError(
             f"[ERRO] RTKLIB convbin falhou durante a execução: {e}\n"
             f"→ Caminho atual: {convbin}\n"
-            f"→ Instruções: https://github.com/aeropixel/dji-drtk2-rinex-ibge/blob/main/bin/README.md"
+            f"→ Instruções: https://github.com/dyeisonmlenek/dji-drtk2-rinex-ibge/blob/main/bin/README.md"
         )
 
     if proc.stderr:
@@ -825,7 +825,7 @@ class RequestHandler(BaseHTTPRequestHandler):
                     f"[ERRO] RTKLIB convbin não pôde ser executado.\n"
                     f"→ {msg}\n"
                     f"→ Caminho atual: {convbin_path or '(não configurado)'}\n"
-                    f"→ Instruções: https://github.com/aeropixel/dji-drtk2-rinex-ibge/blob/main/bin/README.md"
+                    f"→ Instruções: https://github.com/dyeisonmlenek/dji-drtk2-rinex-ibge/blob/main/bin/README.md"
                 )
                 self.send_json({"error": friendly_err}, status=400)
                 return

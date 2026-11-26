@@ -101,7 +101,7 @@ Todos os cálculos e relatórios gerados seguem rigorosamente as convenções ge
 
 1. Clone ou baixe este repositório:
 ```bash
-git clone https://github.com/aeropixel/dji-drtk2-rinex-ibge.git
+git clone https://github.com/dyeisonmlenek/dji-drtk2-rinex-ibge.git
 cd dji-drtk2-rinex-ibge
 ```
 
@@ -191,7 +191,7 @@ ferramenta externa via linha de comando (agregação), sem incorporação de có
 Este projeto foi idealizado e desenvolvido com foco na comunidade de topografia, engenharia agronômica e geotecnologias.
 
 Contribuições são sempre bem-vindas! Sinta-se à vontade para:
-- Abrir uma [Issue](https://github.com/aeropixel/dji-drtk2-rinex-ibge/issues) para relatar problemas ou sugerir novos recursos.
-- Enviar um [Pull Request](https://github.com/aeropixel/dji-drtk2-rinex-ibge/pulls) com melhorias de código ou novas integrações.
+- Abrir uma [Issue](https://github.com/dyeisonmlenek/dji-drtk2-rinex-ibge/issues) para relatar problemas ou sugerir novos recursos.
+- Enviar um [Pull Request](https://github.com/dyeisonmlenek/dji-drtk2-rinex-ibge/pulls) com melhorias de código ou novas integrações.
 
 Desenvolvido por **Aeropixel Engenharia LTDA** • [www.aeropixel.com.br](https://www.aeropixel.com.br)
