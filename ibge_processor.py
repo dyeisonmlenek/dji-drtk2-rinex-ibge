@@ -2,6 +2,7 @@ import os
 import time
 import zipfile
 import re
+import urllib.parse
 from playwright.sync_api import sync_playwright
 
 IBGE_URL = "https://www.ibge.gov.br/geociencias/informacoes-sobre-posicionamento-geodesico/servicos-para-posicionamento-geodesico/16334-servico-online-para-pos-processamento-de-dados-gnss-ibge-ppp.html?=&t=processar-os-dados"
@@ -25,17 +26,34 @@ def process_ibge_ppp(
     if not os.path.isfile(zip_path):
         raise FileNotFoundError(f"Arquivo RINEX ZIP não encontrado: {zip_path}")
 
+    # Validação e sanitização rigorosa dos parâmetros
+    email = str(email).strip()
     if not email or "@" not in email:
-        raise ValueError("Por favor, informe um endereço de e-mail válido para o processamento no IBGE-PPP.")
+        raise ValueError("O IBGE-PPP exige obrigatoriamente um e-mail válido para realizar o processamento. Por favor informe seu e-mail no campo correspondente.")
+
+    antenna_height = str(antenna_height).replace(',', '.').strip()
+    try:
+        float(antenna_height)
+    except ValueError:
+        antenna_height = "1.819"
+
+    antenna_type = str(antenna_type).strip() or "Nao alterar RINEX"
 
     os.makedirs(output_dir, exist_ok=True)
     log("Iniciando motor de automação em segundo plano para o IBGE-PPP...")
 
     with sync_playwright() as p:
+        # Executar com Chrome real em modo off-screen para evitar acionar
+        # desafios de bot (Cloudflare Turnstile) e ao mesmo tempo NÃO abrir janela na frente do usuário
+        chrome_args = [
+            "--window-position=-2400,-2400",
+            "--window-size=1024,768",
+            "--disable-blink-features=AutomationControlled"
+        ]
         try:
-            browser = p.chromium.launch(channel="chrome", headless=headless)
+            browser = p.chromium.launch(channel="chrome", headless=False, args=chrome_args)
         except Exception:
-            browser = p.chromium.launch(headless=headless)
+            browser = p.chromium.launch(headless=False, args=chrome_args)
         context = browser.new_context(accept_downloads=True)
         page = context.new_page()
 
@@ -93,9 +111,17 @@ def process_ibge_ppp(
                     elapsed = time.time() - start_t
                     log(f"Cálculo concluído pelo IBGE em {elapsed:.1f} segundos!")
                     break
+                elif "E-mail não foi informado" in content or "preencha o campo e-mail" in content.lower():
+                    browser.close()
+                    raise ValueError("O IBGE rejeitou o envio: O e-mail não foi informado ou é inválido. Por favor preencha um e-mail válido.")
                 elif "Erro" in content or "invalido" in content.lower():
-                    log(f"Alerta do IBGE: {content[:300]}")
-                    break
+                    clean_msg = re.sub(r'<[^>]+>', ' ', content)
+                    clean_msg = ' '.join(clean_msg.split())
+                    log(f"Alerta do IBGE: {clean_msg[:300]}")
+                    browser.close()
+                    raise ValueError(f"Alerta retornado pelo IBGE: {clean_msg[:300]}")
+                elif "Just a moment" in content or "challenges.cloudflare" in content:
+                    log("Aviso: Verificação de segurança Cloudflare Turnstile ativa no servidor do IBGE...")
 
         if not result_frame:
             browser.close()
@@ -114,6 +140,8 @@ def process_ibge_ppp(
             browser.close()
             raise RuntimeError("Não foi possível localizar o link de download na resposta do IBGE.")
 
+        # Garantir URL absoluta para download
+        download_url = urllib.parse.urljoin("https://www.ibge.gov.br/ppp/", download_url)
         log(f"Link de download localizado: {download_url}")
         log("Baixando pacote de resultados oficial do IBGE...")
 

@@ -2192,6 +2192,14 @@
                   const folder = folderInput.value.trim();
                   if (!folder) return;
 
+                  const userEmail = document.getElementById('ibgeEmail').value.trim();
+                  if (!userEmail || !userEmail.includes('@')) {
+                    alert('Por favor, informe um e-mail válido no campo "E-mail do Usuário" antes de processar no IBGE-PPP.\nO servidor do IBGE exige obrigatoriamente um e-mail para autorizar o processamento.');
+                    document.getElementById('ibgeEmail').focus();
+                    return;
+                  }
+                  saveTechSettings({ email: userEmail });
+
                   const chosenSource = getSelectedSource();
                   setButtonsDisabled(true);
                   btnAutoProcess.textContent = '⏳ Executando Processamento Geodésico...';
