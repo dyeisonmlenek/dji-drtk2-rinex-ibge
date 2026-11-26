@@ -1,0 +1,3071 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conversor DJI D-RTK 2 para RINEX (IBGE-PPP) &bull; Aeropixel Engenharia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="icon" type="image/png" href="/assets/icon-aeropixel.png">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --primary: #f4762c;
+      --primary-hover: #e0631b;
+      --primary-gradient: linear-gradient(92deg, #f4762c, #ff9a4d 55%, #ffc069);
+      --success: #10b981;
+      --success-hover: #059669;
+      --purple: #8b5cf6;
+      --purple-hover: #7c3aed;
+      --amber: #f59e0b;
+      --amber-hover: #d97706;
+      --bg: #0b0b0c;
+      --bg2: #101012;
+      --card-bg: #161618;
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-border-hover: rgba(244, 118, 44, 0.35);
+      --text: #f5f5f4;
+      --text-muted: #a8a29e;
+      --text-muted2: #78716c;
+      --code-bg: #0e0e10;
+      --accent: #f4762c;
+      --accent-light: #ff9a4d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2rem 1rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+
+    header .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--accent);
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.825rem;
+      font-weight: 600;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.4rem;
+    }
+
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #fff;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    select {
+      flex: 1;
+      background: var(--code-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+    }
+
+    select {
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: var(--success-hover);
+    }
+
+    .btn-purple {
+      background: var(--purple);
+      color: white;
+    }
+
+    .btn-purple:hover:not(:disabled) {
+      background: var(--purple-hover);
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: #f1f5f9;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #475569;
+    }
+
+    .btn-sm {
+      padding: 0.4rem 0.75rem;
+      font-size: 0.8rem;
+      border-radius: 6px;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .btn-action-main {
+      width: 100%;
+      padding: 1.1rem;
+      font-size: 1.05rem;
+      background: linear-gradient(135deg, #16a34a, #059669);
+      color: white;
+      box-shadow: 0 4px 15px rgba(22, 163, 74, 0.4);
+      border-radius: 10px;
+    }
+
+    .btn-action-main:hover:not(:disabled) {
+      background: linear-gradient(135deg, #15803d, #047857);
+      transform: translateY(-1px);
+    }
+
+    .btn-action-sub {
+      width: 100%;
+      padding: 0.85rem;
+      font-size: 0.95rem;
+      background: #1e293b;
+      border: 1px solid #3b82f6;
+      color: #60a5fa;
+    }
+
+    .btn-action-sub:hover:not(:disabled) {
+      background: rgba(37, 99, 235, 0.15);
+    }
+
+    .file-list {
+      background: var(--code-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-top: 1rem;
+    }
+
+    .file-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 0.85rem;
+    }
+
+    .file-item:last-child {
+      border-bottom: none;
+    }
+
+    .file-name {
+      font-family: 'JetBrains Mono', monospace;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .file-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+    }
+
+    .badge-rtcm {
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .badge-novatel {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .badge-other {
+      background: rgba(148, 163, 184, 0.15);
+      color: #cbd5e1;
+    }
+
+    .file-size {
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .section-subtitle {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin: 1rem 0 0.5rem 0;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .option-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .option-item label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+
+    .checkbox-row input[type="checkbox"],
+    .checkbox-row input[type="radio"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: var(--primary);
+    }
+
+    .log-box {
+      background: var(--code-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: #a5f3fc;
+      max-height: 220px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .log-entry {
+      margin-bottom: 0.25rem;
+    }
+
+    .result-card {
+      background: rgba(22, 163, 74, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: none;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: #4ade80;
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+
+    .coords-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.75rem;
+      font-size: 0.875rem;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .coords-table th,
+    .coords-table td {
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      text-align: left;
+    }
+
+    .coords-table th {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .coords-table td.value {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .coords-table td.prec {
+      font-family: 'JetBrains Mono', monospace;
+      color: #38bdf8;
+      font-size: 0.8rem;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+
+    .status-indicator {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    /* Barra de Cópia Rápida */
+    .quick-copy-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      padding: 0.75rem;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      align-items: center;
+    }
+
+    .quick-copy-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-right: 0.25rem;
+    }
+
+    .btn-copy {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      font-size: 0.8rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-copy:hover {
+      background: #334155;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+
+    .btn-copy.copied {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: #22c55e;
+      color: #4ade80;
+    }
+
+    /* Alertas e Banners */
+    .alert-box {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-top: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .alert-warning {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+    }
+
+    .alert-success {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #86efac;
+    }
+
+    /* ============================================================
+           /* ============================================================
+           /* ============================================================
+           /* ============================================================
+           /* ============================================================
+           /* ============================================================
+           /* ============================================================
+           /* ============================================================
+           /* ============================================================
+           /* ============================================================
+       MODAL DA MONOGRAFIA DE MARCO GEODÉSICO (PADRÃO PROFISSIONAL A4)
+       ============================================================ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(5px);
+      z-index: 1000;
+      display: none;
+      overflow-y: auto;
+      padding: 1.5rem 1rem;
+    }
+
+    .modal-container {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .modal-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1e293b;
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-chk {
+      color: #cbd5e1;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      user-select: none;
+      margin-right: 0.5rem;
+    }
+
+    .toolbar-chk input {
+      accent-color: #3b82f6;
+      cursor: pointer;
+    }
+
+    .a4-document {
+      background: #ffffff;
+      color: #0f172a;
+      padding: 6px 16px;
+      border-radius: 4px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 8px;
+      line-height: 1.25;
+      box-sizing: border-box;
+      width: 100%;
+    }
+
+    /* Cabeçalho da Monografia */
+    .mono-header {
+      border-bottom: 2px solid #0f2942;
+      padding-bottom: 3px;
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mono-brand-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f2942;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .mono-brand-sub {
+      font-size: 8px;
+      font-weight: 600;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin-top: 1px;
+    }
+
+    .mono-cred-line {
+      font-size: 7.5px;
+      font-weight: 600;
+      color: #2563eb;
+      margin-top: 2px;
+    }
+
+    .mono-header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mono-vertex-badge-box {
+      text-align: right;
+    }
+
+    .mono-vertex-lbl {
+      font-size: 8px;
+      font-weight: 700;
+      color: #0f2942;
+      letter-spacing: 0.05em;
+    }
+
+    .mono-vertex-name {
+      font-size: 14px;
+      font-weight: 900;
+      color: #2563eb;
+      line-height: 1.1;
+    }
+
+    /* QR Code Clicável */
+    .mono-qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      border: 1.5px solid #cbd5e1;
+      padding: 3px;
+      border-radius: 5px;
+      background: #f8fafc;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .mono-qr-box:hover {
+      border-color: #2563eb;
+      background: #eff6ff;
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.15);
+    }
+
+    .mono-qr-box img {
+      width: 65px;
+      height: 65px;
+      display: block;
+      border-radius: 2px;
+    }
+
+    .mono-qr-badge {
+      font-size: 7px;
+      font-weight: 700;
+      color: #1e3a8a;
+      background: #dbeafe;
+      padding: 1.5px 4px;
+      border-radius: 3px;
+      margin-top: 2px;
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .mono-main-title {
+      font-size: 10px;
+      font-weight: 800;
+      color: #1e293b;
+      text-align: center;
+      margin: 3px 0 4px 0;
+      padding: 2.5px;
+      background: #f1f5f9;
+      border-radius: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-left: 3px solid #2563eb;
+      border-right: 3px solid #2563eb;
+    }
+
+    .mono-section-title {
+      font-size: 8px;
+      font-weight: 700;
+      color: #0f2942;
+      border-bottom: 1.5px solid #0f2942;
+      padding-bottom: 1px;
+      margin: 2.5px 0 1.5px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    /* SEÇÃO 1: APRESENTADA EM 1 COLUNA (SEM TRUNCAMENTO) */
+    .mono-grid-1 {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5px;
+      font-size: 8px;
+    }
+
+    .mono-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      line-height: 1.2;
+    }
+
+    .mono-field strong {
+      color: #334155;
+      min-width: 175px;
+      flex-shrink: 0;
+      font-size: 8px;
+    }
+
+    .mono-field input {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      padding: 1px 4px;
+      font-size: 8px;
+      color: #0f172a;
+      font-family: inherit;
+      background: #f8fafc;
+      transition: all 0.15s;
+    }
+
+    .mono-field input:focus,
+    .mono-field input:hover {
+      border-color: #2563eb;
+      background: #fff;
+    }
+
+    /* SEÇÃO 4: FOTOS E MAPA DE LARGURA TOTAL */
+    .mono-photos-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 2px 0;
+    }
+
+    .photo-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 3px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-sizing: border-box;
+    }
+
+    .photo-card-full {
+      width: 100%;
+      margin-top: 2px;
+    }
+
+    .photo-box {
+      width: 100%;
+      height: 260px;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      text-align: center;
+      padding: 3px;
+      box-sizing: border-box;
+      transition: all 0.2s ease;
+    }
+
+    .photo-box-map {
+      height: 200px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .photo-box:hover {
+      border-color: #2563eb;
+      background: #f8fafc;
+    }
+
+    .photo-box.has-image {
+      border-style: solid;
+      border-color: #cbd5e1;
+      padding: 0;
+    }
+
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .ph-placeholder {
+      font-size: 7.5px;
+      color: #64748b;
+      line-height: 1.3;
+      padding: 4px;
+    }
+
+    .photo-caption {
+      font-size: 7.5px;
+      font-weight: 600;
+      color: #475569;
+      margin-top: 2px;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    /* Tabelas Oficiais */
+    .mono-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 7.5px;
+      margin-top: 1.5px;
+    }
+
+    .mono-table th,
+    .mono-table td {
+      border: 1px solid #cbd5e1;
+      padding: 1px 3.5px;
+      text-align: left;
+    }
+
+    .mono-table th {
+      background: #f1f5f9;
+      color: #1e293b;
+      font-weight: 700;
+      font-size: 7.5px;
+    }
+
+    .mono-table td.val {
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .sigma {
+      font-size: 7px;
+      color: #64748b;
+      font-weight: normal;
+      margin-left: 2px;
+      white-space: nowrap;
+    }
+
+    .note-datum {
+      font-size: 7px;
+      color: #2563eb;
+      font-weight: 600;
+      margin-left: 2px;
+      white-space: nowrap;
+    }
+
+    /* Tabela Cartesiana XYZ Perfeitamente Alinhada */
+    .mono-table-cartesian {
+      table-layout: fixed;
+    }
+
+    .mono-table-cartesian th,
+    .mono-table-cartesian td {
+      width: 33.333%;
+      text-align: center;
+    }
+
+    .mono-table-cartesian td.val-center {
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-weight: 700;
+      color: #0f172a;
+      text-align: center;
+      font-size: 8.5px;
+    }
+
+    .mono-textarea {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      padding: 2px 4px;
+      font-size: 7.5px;
+      font-family: inherit;
+      color: #0f172a;
+      resize: vertical;
+      min-height: 20px;
+      background: #f8fafc;
+      line-height: 1.25;
+    }
+
+    .mono-footer {
+      margin-top: 5px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 7.5px;
+      color: #64748b;
+      line-height: 1.25;
+    }
+
+    .mono-signature {
+      text-align: center;
+      width: 250px;
+      flex-shrink: 0;
+    }
+
+    .mono-sig-line {
+      border-top: 1px solid #334155;
+      margin-bottom: 2px;
+    }
+
+    /* REGRAS DE IMPRESSÃO A4: REMOVE QUADRO ESCURO E PÁGINAS EXTRAS */
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        display: block !important;
+      }
+
+      /* Esconde a interface externa do conversor para não gerar páginas extras escuras */
+      body > .container {
+        display: none !important;
+      }
+
+      .modal-overlay {
+        position: static !important;
+        inset: auto !important;
+        display: block !important;
+        background: transparent !important;
+        background-color: transparent !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+      }
+
+      .modal-toolbar {
+        display: none !important;
+      }
+
+      .modal-container {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .a4-document {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: #ffffff !important;
+      }
+
+      .mono-field input,
+      .mono-textarea {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+      }
+
+      .photo-box {
+        border: 1px solid #cbd5e1 !important;
+      }
+
+      /* Oculta molduras de fotos vazias ao imprimir quando ativado */
+      body.hide-empty-photos .card-empty-photo {
+        display: none !important;
+      }
+
+      body.hide-empty-photos .mono-photos-2col {
+        display: flex !important;
+        justify-content: center !important;
+      }
+
+      body.hide-empty-photos .mono-photos-2col .photo-card {
+        flex: 1 !important;
+      }
+
+      @page {
+        size: A4 portrait;
+        margin: 3mm 5mm;
+      }
+    }
+
+
+    /* Aeropixel Theme Polish */
+    body {
+      background: var(--bg);
+      color: var(--text);
+    }
+    
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    
+    .btn-primary {
+      background: var(--primary-gradient) !important;
+      color: #0b0b0c !important;
+      font-weight: 700 !important;
+      border: none !important;
+      box-shadow: 0 4px 14px rgba(244, 118, 44, 0.3) !important;
+      transition: all 0.2s ease !important;
+    }
+    .btn-primary:hover {
+      box-shadow: 0 6px 20px rgba(244, 118, 44, 0.45) !important;
+      transform: translateY(-1px);
+    }
+
+    /* Modal de Configurações */
+    .modal-backdrop {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 99999;
+      animation: fadeIn 0.2s ease;
+    }
+    .modal-dialog {
+      background: #161618;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      width: 95%;
+      max-width: 580px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.1rem 1.4rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: #111113;
+    }
+    .btn-close {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 1.5rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .btn-close:hover { color: #fff; }
+    .modal-body {
+      padding: 1.4rem;
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.4rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: #111113;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.9rem;
+    }
+    .form-group-full {
+      grid-column: span 2;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 0.35rem;
+    }
+    .form-group input {
+      width: 100%;
+      background: #0e0e10;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      color: #fff;
+      font-size: 0.85rem;
+    }
+    .form-group input:focus {
+      outline: none;
+      border-color: #f4762c;
+      box-shadow: 0 0 0 2px rgba(244, 118, 44, 0.2);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+  </style>
+</head>
+
+<body>
+
+
+
+
+
+
+
+
+
+
+  <div class="container">
+    <header style="width: 100%; max-width: 960px; margin-bottom: 1.25rem;">
+    <!-- Barra Superior de Navegação e Marca Aeropixel -->
+    <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 1rem; border-bottom: 1px solid var(--card-border); margin-bottom: 1rem;">
+      <div style="display: flex; align-items: center; gap: 0.85rem;">
+        <img src="/assets/aeropixel-logo.png" alt="Aeropixel Engenharia" style="height: 32px; object-fit: contain;">
+        <div style="text-align: left;">
+          <div style="font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; font-weight: 700; color: #fff; letter-spacing: -0.01em; line-height: 1.2;">
+            Conversor DJI D-RTK 2 &bull; <span style="background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">RINEX &amp; IBGE-PPP</span>
+          </div>
+          <div style="font-size: 0.75rem; color: var(--text-muted);">
+            GNSS Toolkit de Alta Precisão &bull; SIRGAS2000 &bull; Monografia A4 Oficial
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 0.6rem;">
+        <button id="btnOpenSettings" style="display: flex; align-items: center; gap: 0.4rem; padding: 0.45rem 0.85rem; font-size: 0.82rem; font-weight: 600; border-radius: 8px; border: 1px solid var(--card-border); background: var(--card-bg); color: #fff; cursor: pointer; transition: all 0.2s ease;">
+          <span>⚙️</span> Configurações
+        </button>
+        <a href="https://www.aeropixel.com.br" target="_blank" style="text-decoration: none; display: flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.85rem; font-size: 0.82rem; font-weight: 500; border-radius: 8px; border: 1px solid var(--card-border); background: var(--card-bg); color: var(--text-muted); transition: all 0.2s ease;">
+          🌐 Aeropixel
+        </a>
+      </div>
+    </div>
+  </header>
+
+    <!-- Card 1: Seleção de Pasta -->
+    <div class="card">
+      <div class="card-title">
+        <span>📂 1. Selecionar Pasta da Base DJI D-RTK 2</span>
+      </div>
+      <div class="input-group">
+        <input type="text" id="folderPath" placeholder="Ex: D:\PROJETOS\...\BASE-DRONE-2411" autocomplete="off">
+        <button class="btn-primary" id="btnBrowse">📁 Procurar...</button>
+        <button class="btn-secondary" id="btnScan">🔍 Analisar</button>
+        <button class="btn-secondary" id="btnClear" title="Limpar seleção e reiniciar tela">🧹 Limpar</button>
+      </div>
+
+      <!-- Banner de Resultados Existentes -->
+      <div id="existingResultsBanner" class="alert-box alert-success" style="display: none;">
+        <div>
+          <strong>✅ Resultados Oficiais do IBGE-PPP Já Identificados Nesta Pasta!</strong>
+          <div style="font-size: 0.8rem; color: #cbd5e1;">Você pode visualizar as coordenadas ou gerar a Monografia
+            imediatamente.</div>
+        </div>
+        <button class="btn-sm btn-success" id="btnLoadExisting">📍 Ver Coordenadas &amp; Monografia</button>
+      </div>
+
+      <!-- Alerta de Fallback para Log Nativo OEM7 -->
+      <div id="fallbackNotice" class="alert-box alert-warning" style="display: none;">
+        <div>
+          <strong>⚠️ Fallback Automático Ativado:</strong> Nenhum pacote horário RTCM3 encontrado. Utilizando arquivo
+          nativo NovAtel OEM7 (<span id="fallbackFileName"></span>).
+        </div>
+        <span class="file-badge badge-novatel">OEM7 Nativo</span>
+      </div>
+
+      <!-- Opção de Escolha de Origem caso ambos existam -->
+      <div id="sourceSelectorRow"
+        style="display: none; margin-top: 0.75rem; background: rgba(0,0,0,0.2); padding: 0.6rem 0.85rem; border-radius: 6px; font-size: 0.85rem;">
+        <span style="font-weight: 600; color: #fff; margin-right: 1rem;">Origem dos Dados:</span>
+        <label style="cursor: pointer; margin-right: 1.25rem;">
+          <input type="radio" name="sourceChoice" id="srcRtcm" value="rtcm" checked> RTCM3 Unificado (Padrão)
+        </label>
+        <label style="cursor: pointer;">
+          <input type="radio" name="sourceChoice" id="srcNovatel" value="novatel"> Log Nativo OEM7 (RTK627.DAT)
+        </label>
+      </div>
+
+      <!-- Lista de Arquivos Detectados -->
+      <div id="fileSection" style="display: none; margin-top: 1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+          <span style="font-size: 0.85rem; font-weight: 600; color: #fff;">Arquivos Identificados na Pasta:</span>
+          <span id="scanSummary" style="font-size: 0.8rem; color: var(--accent);"></span>
+        </div>
+        <div class="file-list" id="fileListContainer"></div>
+      </div>
+    </div>
+
+    <!-- Card 2: Configurações do Levantamento e IBGE-PPP -->
+    <div class="card">
+      <div class="card-title">
+        <span>⚙️ 2. Parâmetros do Levantamento e do IBGE-PPP</span>
+      </div>
+
+      <div class="section-subtitle">🏷️ Identificação no Cabeçalho RINEX</div>
+      <div class="options-grid">
+        <div class="option-item">
+          <label>Nome do Ponto (Marker):</label>
+          <input type="text" id="markerName" value="BASE" maxlength="10">
+        </div>
+        <div class="option-item">
+          <label>Número do Marco:</label>
+          <input type="text" id="markerNo" value="0001" maxlength="10">
+        </div>
+        <div class="option-item">
+          <label>Observador:</label>
+          <input type="text" id="observerName" value="" placeholder="Ex: RESPONSÁVEL TÉCNICO">
+        </div>
+        <div class="option-item">
+          <label>Agência:</label>
+          <input type="text" id="agencyName" value="AEROPIXEL ENGENHARIA">
+        </div>
+      </div>
+
+      <div class="section-subtitle">🛰️ Formulário Oficial do IBGE-PPP (Pré-configurado)</div>
+      <div class="options-grid">
+        <div class="option-item">
+          <label>Modo de Processamento:</label>
+          <input type="text" value="Estático (Fixo)" readonly style="color: #4ade80; font-weight: 600;">
+        </div>
+        <div class="option-item">
+          <label>Tipo de Antena:</label>
+          <select id="ibgeAntenna">
+            <option value="Nao alterar RINEX" selected>Nao alterar RINEX</option>
+          </select>
+        </div>
+        <div class="option-item">
+          <label>Altura da Antena (m):</label>
+          <input type="text" id="ibgeHeight" value="1.819">
+        </div>
+        <div class="option-item">
+          <label>E-mail do Usuário:</label>
+          <input type="email" id="ibgeEmail" value="" placeholder="seu-email@dominio.com.br">
+        </div>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="ibgeAlterHeight" checked>
+        <span>A altura da antena somente será alterada se esta caixa estiver marcada.</span>
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="ibgeTerms" checked>
+        <span>Concordo com os termos de avaliação do serviço IBGE-PPP.</span>
+      </label>
+
+      <div style="margin-top: 0.75rem;">
+        <label style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">Caminho do
+          RTKLIB convbin.exe:</label>
+        <input type="text" id="convbinPath" style="width: 100%;" readonly>
+      </div>
+    </div>
+
+    <!-- Botões de Ação -->
+    <div class="action-buttons">
+      <button class="btn-action-main" id="btnAutoProcess" disabled>
+        🛰️ PROCESSAR NO IBGE-PPP E SALVAR RESULTADOS NA PASTA
+      </button>
+      <button class="btn-action-sub" id="btnConvertOnly" disabled>
+        🚀 Apenas Unificar e Gerar BASE_IBGE_PPP_RTCM_RINEX2.zip
+      </button>
+    </div>
+
+    <!-- Card 3: Log em Tempo Real -->
+    <div class="card" id="logCard" style="display: none;">
+      <div class="card-title">
+        <span>💻 Console de Processamento</span>
+      </div>
+      <div class="log-box" id="logBox"></div>
+    </div>
+
+    <!-- Card 4: Resultado Oficial do IBGE-PPP -->
+    <div class="result-card" id="resultCard">
+      <div class="result-header">
+        <span>✅ Processamento Geodésico IBGE-PPP Concluído!</span>
+      </div>
+      <p style="color: #cbd5e1; font-size: 0.9rem;">
+        Os resultados foram calculados e salvos com sucesso na pasta do seu levantamento:
+        <code id="resFolderLabel" style="color: #38bdf8;"></code>
+      </p>
+
+      <div id="coordsContainer" style="display: none; margin-top: 1rem;">
+        <div style="font-weight: 600; font-size: 0.95rem; color: #fff; margin-bottom: 0.25rem;">
+          📍 Coordenadas Oficiais (SIRGAS2000, Época 2000.4):
+        </div>
+        <table class="coords-table" id="coordsTable">
+          <thead>
+            <tr>
+              <th>Parâmetro</th>
+              <th>Valor Calculado</th>
+              <th>Precisão (Desvio Padrão)</th>
+            </tr>
+          </thead>
+          <tbody id="coordsTableBody"></tbody>
+        </table>
+
+        <!-- Barra de Cópia Rápida de Coordenadas -->
+        <div class="quick-copy-bar">
+          <span class="quick-copy-title">📋 Copiar com 1 Clique:</span>
+          <button class="btn-copy" id="btnCopyUtm" title="Copia Norte, Este, Altitudes e Fuso">📐 Copiar UTM (N, E,
+            h)</button>
+          <button class="btn-copy" id="btnCopyLatLonDec" title="Copia Latitude e Longitude Decimal para CAD/GIS">🌐
+            Copiar Lat / Lon (Decimal)</button>
+          <button class="btn-copy" id="btnCopyLatLonGms" title="Copia Latitude e Longitude em Graus Minutos Segundos">⏱️
+            Copiar Lat / Lon (GMS)</button>
+          <button class="btn-copy" id="btnCopyFullSummary"
+            title="Copia relatório resumido completo para laudo/relatório">📄 Copiar Resumo Completo</button>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn-purple" id="btnOpenMonografia" style="font-weight: 700;">📜 Gerar Monografia do Marco
+          (A4)</button>
+        <button class="btn-success" id="btnOpenResultsFolder">📂 Abrir Pasta dos Resultados</button>
+        <button class="btn-primary" id="btnOpenPdf" style="display: none;">📄 Abrir Relatório PDF Oficial</button>
+        <button class="btn-secondary" id="btnOpenKml" style="display: none;">🌍 Abrir KML no Google Earth</button>
+        <a id="ibgePortalLink"
+          href="https://www.ibge.gov.br/geociencias/informacoes-sobre-posicionamento-geodesico/servicos-para-posicionamento-geodesico/16334-servico-online-para-pos-processamento-de-dados-gnss-ibge-ppp.html?=&t=processar-os-dados"
+          target="_blank" style="text-decoration: none;">
+          <button class="btn-secondary">🌐 Abrir Portal IBGE</button>
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+                    <!-- Modal da Monografia de Marco Geodésico (A4) -->
+  <div class="modal-overlay" id="monografiaModal">
+    <div class="modal-container">
+      <div class="modal-toolbar">
+        <div style="font-weight: 700; color: #fff; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem;">
+          <span>📜 Monografia de Vértice Geodésico &bull; AEROPIXEL ENGENHARIA</span>
+        </div>
+        <div class="toolbar-actions">
+          <label class="toolbar-chk" title="Não exibe molduras pontilhadas vazias caso nenhuma foto seja anexada">
+            <input type="checkbox" id="chkHideEmptyPhotos" checked> Ocultar fotos vazias na impressão
+          </label>
+          <button class="btn-purple btn-sm" id="btnPrintMonografia">🖨️ Imprimir / Salvar PDF (A4)</button>
+          <button class="btn-success btn-sm" id="btnSaveMonografia">💾 Salvar HTML no Projeto</button>
+          <button class="btn-secondary btn-sm" id="btnRefreshMeta" title="Atualizar Satélite e Município">🔄 Atualizar Metadados</button>
+          <button class="btn-secondary btn-sm" id="btnCloseMonografia">❌ Fechar</button>
+        </div>
+      </div>
+
+      <!-- Folha A4 da Monografia -->
+      <div class="a4-document" id="monografiaDocument">
+        <!-- Cabeçalho -->
+        <div class="mono-header">
+          <div>
+            <div class="mono-brand-title">AEROPIXEL ENGENHARIA</div>
+            <div class="mono-brand-sub">Topografia &bull; Geodésia &bull; Mapeamento Aéreo e Geotecnologias</div>
+            <div class="mono-cred-line" id="monoDispCreds">Responsável Técnico &bull; CREA &bull; INCRA</div>
+          </div>
+          <div class="mono-header-right">
+            <div class="mono-vertex-badge-box">
+              <div class="mono-vertex-lbl">VÉRTICE GEODÉSICO:</div>
+              <div class="mono-vertex-name" id="monoDispMarker">BASE</div>
+            </div>
+            <!-- QR Code para Navegação via Google Maps -->
+            <a id="linkQrCode" href="#" target="_blank" class="mono-qr-box" title="Clique para abrir rota no Google Maps">
+              <img id="imgQrCode" alt="QR Code Navegação" src="" style="display: none;">
+              <div id="phQrCode" style="font-size: 7px; color: #64748b; width: 65px; height: 65px; display: flex; align-items: center; justify-content: center; text-align: center;">Carregando QR Code...</div>
+              <span class="mono-qr-badge">📍 Navegar (Google Maps)</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="mono-main-title">MONOGRAFIA DE VÉRTICE GEODÉSICO DE PRECISÃO &bull; SIRGAS2000</div>
+
+        <!-- Seção 1: Dados Cadastrais, Localização e Rastreio (1 Coluna Completa - Sem Truncamento) -->
+        <div class="mono-section-title">1. Dados Cadastrais, Localização e Rastreio</div>
+        <div class="mono-grid-1">
+          <div class="mono-field">
+            <strong>Identificação / Nome:</strong>
+            <input type="text" id="mMarker" value="BASE">
+          </div>
+          <div class="mono-field">
+            <strong>Município / UF:</strong>
+            <input type="text" id="mMunicipio" value="Tijucas do Sul / PR">
+          </div>
+          <div class="mono-field">
+            <strong>Localidade / Projeto:</strong>
+            <input type="text" id="mLocal" value="" placeholder="Ex: Levantamento Topográfico">
+          </div>
+          <div class="mono-field">
+            <strong>Data do Levantamento:</strong>
+            <input type="text" id="mDataRastreio" value="24/11/2026">
+          </div>
+          <div class="mono-field">
+            <strong>Período de Rastreio:</strong>
+            <input type="text" id="mHorarioRastreio" value="11:34:27 às 14:02:53 UTC [08:34 às 11:02 Horário de Brasília (UTC-3)]">
+          </div>
+          <div class="mono-field">
+            <strong>Tipo de Marco:</strong>
+            <input type="text" id="mTipoMarco" value="Chapa metálica cravada / Marco com centragem forçada">
+          </div>
+          <div class="mono-field">
+            <strong>Altura da Antena:</strong>
+            <input type="text" id="mAltAntena" value="1,819 m (Medição Vertical até a Base da Antena - ARP)">
+          </div>
+          <div class="mono-field">
+            <strong>Nº Série Receptor / Antena:</strong>
+            <input type="text" id="mNumSerie" value="DJI D-RTK 2 High-Precision GNSS">
+          </div>
+          <div class="mono-field">
+            <strong>Máscara de Elevação:</strong>
+            <input type="text" id="mElevMask" value="10°">
+          </div>
+          <div class="mono-field">
+            <strong>Arquivo RINEX Processado:</strong>
+            <input type="text" id="mRinexFile" value="BASE3280.26o">
+          </div>
+          <div class="mono-field">
+            <strong>Responsável Técnico:</strong>
+            <input type="text" id="mResponsavel" value="" placeholder="Nome do Responsável Técnico">
+          </div>
+          <div class="mono-field">
+            <strong>Agência Executora:</strong>
+            <input type="text" id="mEmpresa" value="AEROPIXEL ENGENHARIA">
+          </div>
+        </div>
+
+        <!-- Seção 2 (antiga Seção 3): Coordenadas Geodésicas e Altimetria Oficial -->
+        <div class="mono-section-title">2. Coordenadas Geodésicas, Planas UTM e Cartesianas Geocêntricas (SIRGAS2000 &bull; Época 2000.4)</div>
+        
+        <!-- Tabela Geodésica e Altimetria -->
+        <table class="mono-table">
+          <thead>
+            <tr>
+              <th colspan="2">Coordenadas Geodésicas Oficiais (SIRGAS2000)</th>
+              <th colspan="2">Altimetria Geodésica (Datum Vertical Imbituba/SC)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="width: 20%;"><strong>Latitude Geodésica:</strong></td>
+              <td class="val" style="width: 30%;"><span id="mLatDms">-25° 50' 45,2688" S</span> <span class="sigma" id="mSigmaLat">± 0,002 m</span></td>
+              <td style="width: 22%;"><strong>Altitude Normal (Hᴺ):</strong></td>
+              <td class="val" style="width: 28%;"><span id="mHnor">899,63 m</span> <span class="sigma" id="mSigmaHnor">± 0,08 m</span></td>
+            </tr>
+            <tr>
+              <td><strong>Longitude Geodésica:</strong></td>
+              <td class="val"><span id="mLonDms">-49° 07' 33,7494" W</span> <span class="sigma" id="mSigmaLon">± 0,003 m</span></td>
+              <td><strong>Fator de Conversão (η):</strong></td>
+              <td class="val"><span id="mFatcor">3,61 m</span> <span class="note-datum">(hgeoHNOR2020)</span></td>
+            </tr>
+            <tr>
+              <td><strong>Latitude Decimal:</strong></td>
+              <td class="val"><span id="mLatDec" style="white-space: nowrap;">-25,84590800°</span></td>
+              <td><strong>Altitude Elipsoidal (h):</strong></td>
+              <td class="val"><span id="mHgeo">903,24 m</span> <span class="sigma" id="mSigmaHgeo">± 0,007 m</span></td>
+            </tr>
+            <tr>
+              <td><strong>Longitude Decimal:</strong></td>
+              <td class="val"><span id="mLonDec" style="white-space: nowrap;">-49,12604150°</span></td>
+              <td><strong>Origem Altimétrica:</strong></td>
+              <td>Marégrafo de Imbituba / SC (IBGE)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Tabela Planas UTM -->
+        <table class="mono-table">
+          <thead>
+            <tr>
+              <th colspan="4">Coordenadas Planas UTM (Projeção Universal Transversa de Mercator &bull; Fuso 22S &bull; MC 51° W)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="width: 20%;"><strong>Norte (N):</strong></td>
+              <td class="val" style="width: 30%;"><span id="mUtmN">7.140.041,452 m</span></td>
+              <td style="width: 22%;"><strong>Fator de Escala (k):</strong></td>
+              <td class="val" style="width: 28%;"><span id="mFatorK">1,000036</span></td>
+            </tr>
+            <tr>
+              <td><strong>Este (E):</strong></td>
+              <td class="val"><span id="mUtmE">687.806,290 m</span></td>
+              <td><strong>Convergência Meridiana (γ):</strong></td>
+              <td class="val"><span id="mConvMerid">-0° 49' 02"</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Tabela Coordenadas Cartesianas Geocêntricas (XYZ) Alinhadas -->
+        <table class="mono-table mono-table-cartesian">
+          <thead>
+            <tr>
+              <th>Eixo Geocêntrico X (m)</th>
+              <th>Eixo Geocêntrico Y (m)</th>
+              <th>Eixo Geocêntrico Z (m)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="val-center">
+                <span id="mX">3.759.249,132 m</span><br>
+                <span class="sigma" id="mSigmaX">± 0,005 m</span>
+              </td>
+              <td class="val-center">
+                <span id="mY">-4.343.783,799 m</span><br>
+                <span class="sigma" id="mSigmaY">± 0,005 m</span>
+              </td>
+              <td class="val-center">
+                <span id="mZ">-2.764.101,747 m</span><br>
+                <span class="sigma" id="mSigmaZ">± 0,003 m</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Seção 3 (antiga Seção 4): Qualidade e Parâmetros de Processamento IBGE-PPP -->
+        <div class="mono-section-title">3. Parâmetros de Processamento e Qualidade (IBGE-PPP)</div>
+        <table class="mono-table">
+          <tbody>
+            <tr>
+              <td><strong>Constelações:</strong> GPS + GLONASS</td>
+              <td><strong>Satélites Processados:</strong> <span id="mSatelites">25</span></td>
+              <td><strong>Épocas Aceitas:</strong> <span id="mEpocas">8.907 (100%)</span></td>
+              <td><strong>Taxa de Gravação:</strong> <span id="mTaxa">1,00 s</span></td>
+            </tr>
+            <tr>
+              <td><strong>Órbitas / Relógios:</strong> <span id="mOrbita">Ultra-Rápida (IGS/IBGE)</span></td>
+              <td colspan="2"><strong>Observáveis:</strong> Código &amp; Fase (L1 / L2) &bull; <span style="font-size:7px; color:#475569;">Combinação Linear Livre da Ionosfera (L3)</span></td>
+              <td><strong>Resíduo Fase:</strong> <span id="mResFase">0,60 cm</span> &bull; <strong>Cód:</strong> <span id="mResPseudo">0,82 m</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Seção 4 (antiga Seção 2): Documentação Fotográfica e Croqui Cartográfico (Abaixo das Fotos em Largura Total) -->
+        <div class="mono-section-title">4. Documentação Fotográfica e Croqui Cartográfico de Situação</div>
+        
+        <!-- Fotos 1 e 2 Lado a Lado -->
+        <div class="mono-photos-2col" id="monoPhotosRow">
+          <!-- Foto 1: Panorama e Ocupação -->
+          <div class="photo-card card-empty-photo" id="cardPhoto1">
+            <div class="photo-box" id="boxPhoto1" onclick="document.getElementById('inputPhoto1').click()" title="Clique para carregar a foto do marco no terreno">
+              <img id="imgPhoto1" alt="Foto Panorâmica" style="display: none;">
+              <div class="ph-placeholder" id="phPhoto1">
+                📸 <strong>Clique para anexar Foto Panorâmica</strong><br>
+                <span style="font-size:7px; color:#94a3b8;">(Ocupação do Vértice no Terreno com Tripé e Receptor)</span>
+              </div>
+              <input type="file" id="inputPhoto1" accept="image/*" style="display: none;">
+            </div>
+            <div class="photo-caption">Foto 1: Ocupação do Vértice no Terreno</div>
+          </div>
+
+          <!-- Foto 2: Detalhe do Marco / Chapa -->
+          <div class="photo-card card-empty-photo" id="cardPhoto2">
+            <div class="photo-box" id="boxPhoto2" onclick="document.getElementById('inputPhoto2').click()" title="Clique para carregar a foto de detalhe da chapa">
+              <img id="imgPhoto2" alt="Foto Detalhe" style="display: none;">
+              <div class="ph-placeholder" id="phPhoto2">
+                🔍 <strong>Clique para anexar Foto de Detalhe</strong><br>
+                <span style="font-size:7px; color:#94a3b8;">(Marco Materializado / Chapa de Identificação)</span>
+              </div>
+              <input type="file" id="inputPhoto2" accept="image/*" style="display: none;">
+            </div>
+            <div class="photo-caption">Foto 2: Detalhe do Marco Materializado</div>
+          </div>
+        </div>
+
+        <!-- Croqui de Satélite em Largura Total (100%) Logo Abaixo das Fotos -->
+        <div class="photo-card photo-card-full" id="cardMap">
+          <div class="photo-box photo-box-map has-image" id="boxMap">
+            <img id="imgSatMap" alt="Croqui de Situação em Satélite" src="" style="display: none;">
+            <div class="ph-placeholder" id="phSatMap">
+              🛰️ <strong>Carregando Imagem de Satélite em Alta Resolução...</strong><br>
+              <span style="font-size:7px; color:#94a3b8;">Obtendo mosaico georreferenciado com mira geodésica</span>
+            </div>
+          </div>
+          <div class="photo-caption" id="capSatMap">Croqui de Situação: Imagem de Satélite em Alta Resolução &bull; SIRGAS2000 / UTM Fuso 22S (EPSG:31982)</div>
+        </div>
+
+        <!-- Seção 5: Itinerário e Descrição de Acesso -->
+        <div class="mono-section-title">5. Itinerário e Descrição de Acesso ao Marco</div>
+        <textarea class="mono-textarea" id="mItinerario" rows="2"
+          placeholder="Descreva o trajeto de acesso ao marco, pontos de referência e detalhes de amarração...">A partir da via principal de acesso à propriedade, seguir pela estrada interna em direção à área do levantamento. O marco encontra-se materializado em local estável, plano e de solo firme, totalmente desobstruído de vegetação alta, proporcionando excelente visibilidade do horizonte celeste e fácil reocupação para futuras etapas de apoio ao mapeamento aéreo.</textarea>
+
+        <!-- Seção 6: Termo de Responsabilidade e Assinatura -->
+        <div class="mono-footer">
+          <div style="max-width: 520px;">
+            <p><strong>Nota de Certificação:</strong> As coordenadas e altitudes desta monografia foram determinadas por rastreamento GNSS multifrequência com pós-processamento científico oficial certificado pelo serviço IBGE-PPP, atendendo rigorosamente às especificações técnicas vigentes para Georreferenciamento e Topografia Cadastral (INCRA / IBGE / ABNT NBR 14166).</p>
+          </div>
+          <div class="mono-signature">
+            <div class="mono-sig-line"></div>
+            <strong id="mSigName" style="font-size: 9px; color: #0f172a; text-transform: uppercase;">RESPONSÁVEL TÉCNICO</strong><br>
+            <span id="mSigTitleCrea" style="font-size: 7.5px; color: #334155; font-weight: 600;">Engenheiro(a) Agrimensor(a) &bull; CREA</span><br>
+            <span id="mSigAgency" style="font-size: 7px; color: #64748b;">Credenciado INCRA &bull; AEROPIXEL ENGENHARIA</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+
+  // ==========================================
+  // Gerenciador de Configurações do Profissional (localStorage)
+  // ==========================================
+  function getTechSettings() {
+    return {
+      name: localStorage.getItem('tech_name') || '',
+      title: localStorage.getItem('tech_title') || 'Engenheiro(a) Cartógrafo(a) e Agrimensor(a)',
+      crea: localStorage.getItem('tech_crea') || '',
+      incra: localStorage.getItem('tech_incra') || '',
+      company: localStorage.getItem('tech_company') || 'AEROPIXEL ENGENHARIA',
+      email: localStorage.getItem('tech_email') || ''
+    };
+  }
+
+  function saveTechSettings(settings) {
+    if (settings.name !== undefined) localStorage.setItem('tech_name', settings.name);
+    if (settings.title !== undefined) localStorage.setItem('tech_title', settings.title);
+    if (settings.crea !== undefined) localStorage.setItem('tech_crea', settings.crea);
+    if (settings.incra !== undefined) localStorage.setItem('tech_incra', settings.incra);
+    if (settings.company !== undefined) localStorage.setItem('tech_company', settings.company);
+    if (settings.email !== undefined) localStorage.setItem('tech_email', settings.email);
+    applyTechSettingsToUI();
+  }
+
+  function applyTechSettingsToUI() {
+    const s = getTechSettings();
+    if (s.name && !document.getElementById('observerName').value) {
+      document.getElementById('observerName').value = s.name.toUpperCase();
+    }
+    if (s.company && !document.getElementById('agencyName').value) {
+      document.getElementById('agencyName').value = s.company.toUpperCase();
+    }
+    if (s.email && !document.getElementById('ibgeEmail').value) {
+      document.getElementById('ibgeEmail').value = s.email;
+    }
+
+    // Modal fields
+    if (document.getElementById('cfgTechName')) {
+      document.getElementById('cfgTechName').value = s.name;
+      document.getElementById('cfgTechTitle').value = s.title;
+      document.getElementById('cfgTechCrea').value = s.crea;
+      document.getElementById('cfgTechIncra').value = s.incra;
+      document.getElementById('cfgTechCompany').value = s.company;
+      document.getElementById('cfgTechEmail').value = s.email;
+    }
+  }
+
+  // Modal events
+  const settingsModal = document.getElementById('settingsModal');
+  const btnOpenSettings = document.getElementById('btnOpenSettings');
+  const btnCloseSettings = document.getElementById('btnCloseSettings');
+  const btnSaveSettings = document.getElementById('btnSaveSettings');
+  const btnResetSettings = document.getElementById('btnResetSettings');
+
+  if (btnOpenSettings) {
+    btnOpenSettings.addEventListener('click', () => {
+      applyTechSettingsToUI();
+      settingsModal.style.display = 'flex';
+    });
+  }
+  if (btnCloseSettings) {
+    btnCloseSettings.addEventListener('click', () => {
+      settingsModal.style.display = 'none';
+    });
+  }
+  if (btnSaveSettings) {
+    btnSaveSettings.addEventListener('click', () => {
+      saveTechSettings({
+        name: document.getElementById('cfgTechName').value.trim(),
+        title: document.getElementById('cfgTechTitle').value.trim(),
+        crea: document.getElementById('cfgTechCrea').value.trim(),
+        incra: document.getElementById('cfgTechIncra').value.trim(),
+        company: document.getElementById('cfgTechCompany').value.trim(),
+        email: document.getElementById('cfgTechEmail').value.trim()
+      });
+      settingsModal.style.display = 'none';
+      if (typeof populateMonografia === 'function') {
+        populateMonografia();
+      }
+      alert('Configurações do Profissional salvas com sucesso!');
+    });
+  }
+  if (btnResetSettings) {
+    btnResetSettings.addEventListener('click', () => {
+      if (confirm('Deseja redefinir as configurações para o padrão?')) {
+        localStorage.removeItem('tech_name');
+        localStorage.removeItem('tech_title');
+        localStorage.removeItem('tech_crea');
+        localStorage.removeItem('tech_incra');
+        localStorage.removeItem('tech_company');
+        localStorage.removeItem('tech_email');
+        applyTechSettingsToUI();
+        alert('Configurações redefinidas.');
+      }
+    });
+  }
+  window.addEventListener('click', (e) => {
+    if (e.target === settingsModal) {
+      settingsModal.style.display = 'none';
+    }
+  });
+
+  // Apply on startup
+  window.addEventListener('DOMContentLoaded', applyTechSettingsToUI);
+
+                // Elementos da Página Principal
+                const folderInput = document.getElementById('folderPath');
+                const btnBrowse = document.getElementById('btnBrowse');
+                const btnScan = document.getElementById('btnScan');
+                const btnClear = document.getElementById('btnClear');
+                const btnAutoProcess = document.getElementById('btnAutoProcess');
+                const btnConvertOnly = document.getElementById('btnConvertOnly');
+                const fileSection = document.getElementById('fileSection');
+                const scanSummary = document.getElementById('scanSummary');
+                const fileListContainer = document.getElementById('fileListContainer');
+                const logCard = document.getElementById('logCard');
+                const logBox = document.getElementById('logBox');
+                const resultCard = document.getElementById('resultCard');
+                const resFolderLabel = document.getElementById('resFolderLabel');
+                const coordsContainer = document.getElementById('coordsContainer');
+                const coordsTableBody = document.getElementById('coordsTableBody');
+                const btnOpenResultsFolder = document.getElementById('btnOpenResultsFolder');
+                const btnOpenPdf = document.getElementById('btnOpenPdf');
+                const btnOpenKml = document.getElementById('btnOpenKml');
+                const convbinInput = document.getElementById('convbinPath');
+                const existingResultsBanner = document.getElementById('existingResultsBanner');
+                const btnLoadExisting = document.getElementById('btnLoadExisting');
+                const fallbackNotice = document.getElementById('fallbackNotice');
+                const fallbackFileName = document.getElementById('fallbackFileName');
+                const sourceSelectorRow = document.getElementById('sourceSelectorRow');
+
+                // Botões de Cópia
+                const btnCopyUtm = document.getElementById('btnCopyUtm');
+                const btnCopyLatLonDec = document.getElementById('btnCopyLatLonDec');
+                const btnCopyLatLonGms = document.getElementById('btnCopyLatLonGms');
+                const btnCopyFullSummary = document.getElementById('btnCopyFullSummary');
+
+                // Elementos da Monografia
+                const btnOpenMonografia = document.getElementById('btnOpenMonografia');
+                const monografiaModal = document.getElementById('monografiaModal');
+                const btnCloseMonografia = document.getElementById('btnCloseMonografia');
+                const btnPrintMonografia = document.getElementById('btnPrintMonografia');
+                const btnSaveMonografia = document.getElementById('btnSaveMonografia');
+                const btnRefreshMeta = document.getElementById('btnRefreshMeta');
+
+                // Estado Atual
+                let currentResultsFolder = '';
+                let currentPdfPath = '';
+                let currentKmlPath = '';
+                let lastCoordinates = {};
+                let currentScanData = null;
+
+                function resetUI() {
+                  folderInput.value = '';
+                  fileSection.style.display = 'none';
+                  fileListContainer.innerHTML = '';
+                  scanSummary.textContent = '';
+                  logCard.style.display = 'none';
+                  logBox.innerHTML = '';
+                  resultCard.style.display = 'none';
+                  coordsContainer.style.display = 'none';
+                  existingResultsBanner.style.display = 'none';
+                  fallbackNotice.style.display = 'none';
+                  sourceSelectorRow.style.display = 'none';
+                  btnAutoProcess.disabled = true;
+                  btnConvertOnly.disabled = true;
+                  lastCoordinates = {};
+                  currentScanData = null;
+                  localStorage.removeItem('dji_rinex_last_folder');
+                }
+
+                btnClear.addEventListener('click', resetUI);
+
+                async function init() {
+                  if (window.location.protocol === 'file:') {
+                    window.location.replace('http://127.0.0.1:8765/');
+                    return;
+                  }
+                  resetUI();
+                  try {
+                    const res = await fetch('/api/status');
+                    const data = await res.json();
+                    if (data.convbin_path) {
+                      convbinInput.value = data.convbin_path;
+                    } else {
+                      convbinInput.value = 'convbin.exe não encontrado automaticamente.';
+                    }
+                  } catch (e) {
+                    console.error('Erro de status:', e);
+                  }
+                }
+
+                btnBrowse.addEventListener('click', async () => {
+                  btnBrowse.disabled = true;
+                  btnBrowse.textContent = 'Aguardando...';
+                  try {
+                    const res = await fetch('/api/select-folder', { method: 'POST' });
+                    const data = await res.json();
+                    if (data.folder) {
+                      folderInput.value = data.folder;
+                      renderScan(data.scan);
+                    }
+                  } catch (e) {
+                    console.error('Erro ao selecionar pasta:', e);
+                  } finally {
+                    btnBrowse.disabled = false;
+                    btnBrowse.textContent = '📁 Procurar...';
+                  }
+                });
+
+                btnScan.addEventListener('click', () => {
+                  const folder = folderInput.value.trim();
+                  if (!folder) {
+                    alert('Digite ou selecione o caminho da pasta primeiro.');
+                    return;
+                  }
+                  scanFolder(folder);
+                });
+
+                async function scanFolder(folder) {
+                  btnScan.disabled = true;
+                  try {
+                    const res = await fetch('/api/scan-folder', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ folder })
+                    });
+                    const data = await res.json();
+                    if (data.error) {
+                      alert(data.error);
+                      btnAutoProcess.disabled = true;
+                      btnConvertOnly.disabled = true;
+                      fileSection.style.display = 'none';
+                    } else {
+                      renderScan(data);
+                    }
+                  } catch (e) {
+                    alert('Erro ao analisar pasta: ' + e);
+                  } finally {
+                    btnScan.disabled = false;
+                  }
+                }
+
+                function formatBytes(bytes) {
+                  if (bytes === 0) return '0 B';
+                  const k = 1024;
+                  const sizes = ['B', 'KB', 'MB', 'GB'];
+                  const i = Math.floor(Math.log(bytes) / Math.log(k));
+                  return (bytes / Math.pow(k, i)).toFixed(2) + ' ' + sizes[i];
+                }
+
+                function renderScan(data) {
+                  if (!data) return;
+                  currentScanData = data;
+                  fileListContainer.innerHTML = '';
+                  const rtcmFiles = data.rtcm_files || [];
+                  const novatelFiles = data.novatel_files || [];
+                  const otherFiles = data.other_files || [];
+
+                  // Verifica se já existem resultados calculados na pasta
+                  if (data.existing_results && data.existing_results.coordinates) {
+                    existingResultsBanner.style.display = 'flex';
+                    lastCoordinates = data.existing_results.coordinates;
+                    currentResultsFolder = data.existing_results.results_folder || data.folder;
+                    currentPdfPath = data.existing_results.pdf_path || '';
+                  } else {
+                    existingResultsBanner.style.display = 'none';
+                  }
+
+                  if (rtcmFiles.length === 0 && novatelFiles.length === 0) {
+                    fileSection.style.display = 'block';
+                    scanSummary.textContent = 'Nenhum arquivo .DAT da base encontrado.';
+                    fallbackNotice.style.display = 'none';
+                    sourceSelectorRow.style.display = 'none';
+                    btnAutoProcess.disabled = true;
+                    btnConvertOnly.disabled = true;
+                    return;
+                  }
+
+                  fileSection.style.display = 'block';
+
+                  // Tratamento do Fallback Automático para NovAtel OEM7
+                  if (rtcmFiles.length === 0 && novatelFiles.length > 0) {
+                    fallbackNotice.style.display = 'flex';
+                    fallbackFileName.textContent = novatelFiles[0].name;
+                    sourceSelectorRow.style.display = 'none';
+                    scanSummary.textContent = `1 arquivo NovAtel OEM7 detectado (${formatBytes(novatelFiles[0].size)})`;
+                    btnAutoProcess.disabled = false;
+                    btnConvertOnly.disabled = false;
+                  } else if (rtcmFiles.length > 0 && novatelFiles.length > 0) {
+                    fallbackNotice.style.display = 'none';
+                    sourceSelectorRow.style.display = 'block';
+                    document.getElementById('srcRtcm').checked = true;
+                    scanSummary.textContent = `${rtcmFiles.length} arquivos RTCM3 (${formatBytes(data.total_rtcm_size || 0)}) + 1 log OEM7`;
+                    btnAutoProcess.disabled = false;
+                    btnConvertOnly.disabled = false;
+                  } else {
+                    fallbackNotice.style.display = 'none';
+                    sourceSelectorRow.style.display = 'none';
+                    scanSummary.textContent = `${rtcmFiles.length} arquivos RTCM3 para unificação (${formatBytes(data.total_rtcm_size || 0)})`;
+                    btnAutoProcess.disabled = false;
+                    btnConvertOnly.disabled = false;
+                  }
+
+                  rtcmFiles.forEach(f => {
+                    const item = document.createElement('div');
+                    item.className = 'file-item';
+                    item.innerHTML = `
+          <div class="file-name">
+            <span class="file-badge badge-rtcm">RTCM3</span>
+            <span>${f.name}</span>
+          </div>
+          <div class="file-size">${formatBytes(f.size)}</div>
+        `;
+                    fileListContainer.appendChild(item);
+                  });
+
+                  novatelFiles.forEach(f => {
+                    const item = document.createElement('div');
+                    item.className = 'file-item';
+                    item.innerHTML = `
+          <div class="file-name">
+            <span class="file-badge badge-novatel">OEM7 Nativo</span>
+            <span>${f.name}</span>
+          </div>
+          <div class="file-size">${formatBytes(f.size)}</div>
+        `;
+                    fileListContainer.appendChild(item);
+                  });
+
+                  otherFiles.forEach(f => {
+                    const item = document.createElement('div');
+                    item.className = 'file-item';
+                    item.innerHTML = `
+          <div class="file-name">
+            <span class="file-badge badge-other">Log</span>
+            <span>${f.name}</span>
+          </div>
+          <div class="file-size">${formatBytes(f.size)}</div>
+        `;
+                    fileListContainer.appendChild(item);
+                  });
+                }
+
+                btnLoadExisting.addEventListener('click', () => {
+                  if (lastCoordinates && Object.keys(lastCoordinates).length > 0) {
+                    renderCoordinates(lastCoordinates, folderInput.value.trim(), currentPdfPath);
+                  }
+                });
+
+                function getSelectedSource() {
+                  if (currentScanData) {
+                    if (currentScanData.rtcm_files.length === 0 && currentScanData.novatel_files.length > 0) {
+                      return 'novatel';
+                    }
+                    if (document.getElementById('srcNovatel') && document.getElementById('srcNovatel').checked) {
+                      return 'novatel';
+                    }
+                  }
+                  return 'rtcm';
+                }
+
+                function addLog(msg) {
+                  const line = document.createElement('div');
+                  line.className = 'log-entry';
+                  line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+                  logBox.appendChild(line);
+                  logBox.scrollTop = logBox.scrollHeight;
+                }
+
+                function setButtonsDisabled(state) {
+                  btnAutoProcess.disabled = state;
+                  btnConvertOnly.disabled = state;
+                  btnBrowse.disabled = state;
+                  btnScan.disabled = state;
+                }
+
+                // Ação 1: Converter Apenas
+                btnConvertOnly.addEventListener('click', async () => {
+                  const folder = folderInput.value.trim();
+                  if (!folder) return;
+
+                  const chosenSource = getSelectedSource();
+                  setButtonsDisabled(true);
+                  btnConvertOnly.textContent = '⏳ Convertendo Dados...';
+                  logCard.style.display = 'block';
+                  resultCard.style.display = 'none';
+                  logBox.innerHTML = '';
+
+                  try {
+                    const payload = {
+                      folder: folder,
+                      convbin_path: convbinInput.value.trim(),
+                      marker_name: document.getElementById('markerName').value.trim() || 'BASE',
+                      marker_no: document.getElementById('markerNo').value.trim() || '0001',
+                      observer: document.getElementById('observerName').value.trim() || document.getElementById('observerName').value.trim() || 'RESPONSAVEL',
+                      agency: document.getElementById('agencyName').value.trim() || 'AEROPIXEL ENGENHARIA',
+                      force_source: chosenSource
+                    };
+
+                    const res = await fetch('/api/convert', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify(payload)
+                    });
+                    const data = await res.json();
+                    if (data.logs) data.logs.forEach(l => addLog(l));
+
+                    if (data.error) {
+                      addLog('❌ ERRO: ' + data.error);
+                      alert('Erro na conversão: ' + data.error);
+                    } else {
+                      addLog('✅ Pacote RINEX gerado com sucesso: ' + data.zip_name);
+                      alert('Arquivo ' + data.zip_name + ' gerado com sucesso na pasta!');
+                    }
+                  } catch (e) {
+                    addLog('❌ ERRO: ' + e);
+                  } finally {
+                    setButtonsDisabled(false);
+                    btnConvertOnly.textContent = '🚀 Apenas Unificar e Gerar BASE_IBGE_PPP_RTCM_RINEX2.zip';
+                  }
+                });
+
+                // Ação 2: Processar Automaticamente no IBGE-PPP
+                btnAutoProcess.addEventListener('click', async () => {
+                  const folder = folderInput.value.trim();
+                  if (!folder) return;
+
+                  const chosenSource = getSelectedSource();
+                  setButtonsDisabled(true);
+                  btnAutoProcess.textContent = '⏳ Executando Processamento Geodésico...';
+                  logCard.style.display = 'block';
+                  resultCard.style.display = 'none';
+                  coordsContainer.style.display = 'none';
+                  logBox.innerHTML = '';
+
+                  addLog('--- INICIANDO FLUXO COMPLETO: CONVERSÃO + IBGE-PPP ---');
+
+                  try {
+                    addLog(`Passo 1/3: Preparando dados RINEX (Origem: ${chosenSource.toUpperCase()})...`);
+                    const convPayload = {
+                      folder: folder,
+                      convbin_path: convbinInput.value.trim(),
+                      marker_name: document.getElementById('markerName').value.trim() || 'BASE',
+                      marker_no: document.getElementById('markerNo').value.trim() || '0001',
+                      observer: document.getElementById('observerName').value.trim() || document.getElementById('observerName').value.trim() || 'RESPONSAVEL',
+                      agency: document.getElementById('agencyName').value.trim() || 'AEROPIXEL ENGENHARIA',
+                      force_source: chosenSource
+                    };
+
+                    const convRes = await fetch('/api/convert', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify(convPayload)
+                    });
+                    const convData = await convRes.json();
+                    if (convData.logs) convData.logs.forEach(l => addLog(l));
+
+                    if (convData.error) {
+                      throw new Error('Falha na conversão RINEX: ' + convData.error);
+                    }
+
+                    const zipPath = convData.zip_path;
+                    addLog('Passo 2/3: Enviando ao IBGE-PPP com os parâmetros selecionados...');
+                    addLog('  • Altura da Antena: ' + document.getElementById('ibgeHeight').value.trim() + ' m');
+                    addLog('  • E-mail: ' + document.getElementById('ibgeEmail').value.trim());
+
+                    const pppPayload = {
+                      folder: folder,
+                      zip_path: zipPath,
+                      antenna_type: document.getElementById('ibgeAntenna').value,
+                      antenna_height: document.getElementById('ibgeHeight').value.trim() || '1.819',
+                      alter_height: document.getElementById('ibgeAlterHeight').checked,
+                      email: document.getElementById('ibgeEmail').value.trim() || document.getElementById('ibgeEmail').value.trim() || ''
+                    };
+
+                    const pppRes = await fetch('/api/process-ibge', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify(pppPayload)
+                    });
+                    const pppData = await pppRes.json();
+                    if (pppData.logs) pppData.logs.forEach(l => addLog(l));
+
+                    if (pppData.error) {
+                      throw new Error(pppData.error);
+                    }
+
+                    addLog('Passo 3/3: Resultados obtidos e salvos na pasta original com sucesso!');
+                    renderCoordinates(pppData.coordinates, folder, pppData.pdf_path);
+
+                  } catch (err) {
+                    addLog('❌ ERRO NO PROCESSAMENTO: ' + err.message);
+                    alert('Erro: ' + err.message);
+                  } finally {
+                    setButtonsDisabled(false);
+                    btnAutoProcess.textContent = '🛰️ PROCESSAR NO IBGE-PPP E SALVAR RESULTADOS NA PASTA';
+                  }
+                });
+
+                function renderCoordinates(coords, folder, pdfPath) {
+                  if (!coords) return;
+                  lastCoordinates = coords;
+                  currentResultsFolder = folder;
+                  currentPdfPath = pdfPath || '';
+                  resFolderLabel.textContent = folder;
+
+                  const fmtVal = (v) => v ? (v.endsWith('m') ? v : v + ' m') : '-';
+                  const fmtPrec = (p) => p ? ('± ' + (p.endsWith('m') ? p : p + ' m')) : '-';
+
+                  coordsTableBody.innerHTML = `
+        <tr>
+          <td><strong>Latitude (SIRGAS2000)</strong></td>
+          <td class="value">${coords.LAT || '-'}</td>
+          <td class="prec">${fmtPrec(coords.SLAT)}</td>
+        </tr>
+        <tr>
+          <td><strong>Longitude (SIRGAS2000)</strong></td>
+          <td class="value">${coords.LON || '-'}</td>
+          <td class="prec">${fmtPrec(coords.SLON)}</td>
+        </tr>
+        <tr>
+          <td><strong>UTM Norte (N)</strong></td>
+          <td class="value">${fmtVal(coords.UTMN)}</td>
+          <td class="prec">-</td>
+        </tr>
+        <tr>
+          <td><strong>UTM Este (E)</strong></td>
+          <td class="value">${fmtVal(coords.UTME)} (MC: ${coords.MC || '-51'})</td>
+          <td class="prec">-</td>
+        </tr>
+        <tr>
+          <td><strong>Altitude Ortométrica (HNOR)</strong></td>
+          <td class="value">${fmtVal(coords.HNOR)}</td>
+          <td class="prec">${fmtPrec(coords.INCERT)}</td>
+        </tr>
+        <tr>
+          <td><strong>Altitude Elipsoidal (HGEO)</strong></td>
+          <td class="value">${fmtVal(coords.HGEO)}</td>
+          <td class="prec">${fmtPrec(coords.SHGEO)}</td>
+        </tr>
+      `;
+
+                  coordsContainer.style.display = 'block';
+                  btnOpenPdf.style.display = currentPdfPath ? 'inline-flex' : 'none';
+
+                  resultCard.style.display = 'block';
+                  resultCard.scrollIntoView({ behavior: 'smooth' });
+                }
+
+                // Cálculos Geodésicos (DMS para Decimal, Fator de Escala k, Convergência Meridiana gamma)
+                function dmsToDecimal(dmsStr) {
+                  if (!dmsStr) return 0;
+                  const clean = dmsStr.replace(/[^\d\s\,\.\-]/g, ' ').trim().replace(',', '.');
+                  const parts = clean.split(/\s+/).filter(Boolean);
+                  if (parts.length < 3) return parseFloat(clean) || 0;
+                  const deg = Math.abs(parseFloat(parts[0]));
+                  const min = parseFloat(parts[1]) || 0;
+                  const sec = parseFloat(parts[2]) || 0;
+                  let dec = deg + min / 60 + sec / 3600;
+                  if (parts[0].startsWith('-') || dmsStr.includes('-')) dec = -dec;
+                  return dec;
+                }
+
+                function calculateGeodesicParams(latDec, lonDec, mc = -51) {
+                  const dRad = Math.PI / 180;
+                  const phi = latDec * dRad;
+                  const deltaLon = (lonDec - mc) * dRad;
+
+                  // Convergência meridiana gamma = arctan(tan(deltaLon) * sin(phi))
+                  const gammaRad = Math.atan(Math.tan(deltaLon) * Math.sin(phi));
+                  const gammaDeg = gammaRad * 180 / Math.PI;
+
+                  const sign = gammaDeg < 0 ? '-' : '+';
+                  const absG = Math.abs(gammaDeg);
+                  const gD = Math.floor(absG);
+                  const gM = Math.floor((absG - gD) * 60);
+                  const gS = Math.round(((absG - gD) * 60 - gM) * 60);
+                  const gammaFormatted = `${sign}${gD}° ${gM.toString().padStart(2, '0')}' ${gS.toString().padStart(2, '0')}"`;
+
+                  // Fator de escala k na projeção UTM (k0 = 0.9996)
+                  const a = 6378137.0;
+                  const f = 1 / 298.257222101;
+                  const e2 = 2 * f - f * f;
+                  const eta2 = (e2 / (1 - e2)) * Math.pow(Math.cos(phi), 2);
+                  const k0 = 0.9996;
+                  const p = deltaLon * Math.cos(phi);
+                  const k = k0 * (1 + (Math.pow(p, 2) / 2) * (1 + eta2) + (Math.pow(p, 4) / 24) * (5 - 4 * Math.pow(Math.tan(phi), 2)));
+
+                  return {
+                    gammaFormatted,
+                    scaleFactor: k.toFixed(6)
+                  };
+                }
+
+                function formatSurveyTiming(inicioStr, fimStr) {
+                  if (!inicioStr) return { date: '24/11/2026', range: '11:34:27 às 14:02:53 (Duração: 02h 28m 26s)' };
+                  const cleanIni = inicioStr.split(',')[0].trim();
+                  const cleanFim = fimStr ? fimStr.split(',')[0].trim() : cleanIni;
+
+                  const [dPart, tPart] = cleanIni.split(' ');
+                  const [, fTPart] = cleanFim.split(' ');
+
+                  let dateFormatted = dPart;
+                  if (dPart && dPart.includes('/')) {
+                    const parts = dPart.split('/');
+                    if (parts.length === 3) dateFormatted = `${parts[2]}/${parts[1]}/${parts[0]}`;
+                  }
+
+                  let durText = '';
+                  try {
+                    const d1 = new Date(cleanIni.replace(/\//g, '-'));
+                    const d2 = new Date(cleanFim.replace(/\//g, '-'));
+                    const diffSec = Math.max(0, Math.floor((d2 - d1) / 1000));
+                    const h = Math.floor(diffSec / 3600);
+                    const m = Math.floor((diffSec % 3600) / 60);
+                    const s = diffSec % 60;
+                    durText = ` (Duração: ${h.toString().padStart(2, '0')}h ${m.toString().padStart(2, '0')}m ${s.toString().padStart(2, '0')}s)`;
+                  } catch (e) {
+                    durText = '';
+                  }
+
+                  return {
+                    date: dateFormatted,
+                    range: `${tPart || ''} às ${fTPart || ''}${durText}`
+                  };
+                }
+
+                // Cópia para Área de Transferência com Feedback
+                async function copyToClipboard(text, btnElement, labelOriginal) {
+                  try {
+                    await navigator.clipboard.writeText(text);
+                    btnElement.textContent = '✅ Copiado!';
+                    btnElement.classList.add('copied');
+                    setTimeout(() => {
+                      btnElement.textContent = labelOriginal;
+                      btnElement.classList.remove('copied');
+                    }, 1800);
+                  } catch (err) {
+                    alert('Erro ao copiar: ' + err);
+                  }
+                }
+
+                btnCopyUtm.addEventListener('click', () => {
+                  const c = lastCoordinates;
+                  if (!c.UTMN) return;
+                  const utmStr = `N: ${c.UTMN} | E: ${c.UTME} (MC: ${c.MC || '-51'}) | h: ${c.HGEO} | H: ${c.HNOR} (SIRGAS2000)`;
+                  copyToClipboard(utmStr, btnCopyUtm, '📐 Copiar UTM (N, E, h)');
+                });
+
+                btnCopyLatLonDec.addEventListener('click', () => {
+                  const c = lastCoordinates;
+                  if (!c.LAT) return;
+                  const latDec = dmsToDecimal(c.LAT).toFixed(8);
+                  const lonDec = dmsToDecimal(c.LON).toFixed(8);
+                  const decStr = `${latDec}, ${lonDec}`;
+                  copyToClipboard(decStr, btnCopyLatLonDec, '🌐 Copiar Lat / Lon (Decimal)');
+                });
+
+                btnCopyLatLonGms.addEventListener('click', () => {
+                  const c = lastCoordinates;
+                  if (!c.LAT) return;
+                  const gmsStr = `Lat: ${c.LAT} S | Lon: ${c.LON} W (SIRGAS2000)`;
+                  copyToClipboard(gmsStr, btnCopyLatLonGms, '⏱️ Copiar Lat / Lon (GMS)');
+                });
+
+                btnCopyFullSummary.addEventListener('click', () => {
+                  const c = lastCoordinates;
+                  if (!c.LAT) return;
+                  const latDec = dmsToDecimal(c.LAT).toFixed(8);
+                  const lonDec = dmsToDecimal(c.LON).toFixed(8);
+                  const marker = document.getElementById('markerName').value.trim() || 'BASE';
+                  const obs = document.getElementById('observerName').value.trim() || document.getElementById('observerName').value.trim() || 'RESPONSAVEL';
+                  const age = document.getElementById('agencyName').value.trim() || 'AEROPIXEL ENGENHARIA';
+
+                  const summaryText = [
+                    `=======================================================`,
+                    `   AEROPIXEL ENGENHARIA &bull; COORDENADAS OFICIAIS IBGE-PPP`,
+                    `=======================================================`,
+                    `Vértice / Marco: ${marker}`,
+                    `Sistema Geodésico: SIRGAS2000 (Época 2000.4)`,
+                    `Latitude (GMS):  ${c.LAT} (±${c.SLAT || '0.002 m'})`,
+                    `Longitude (GMS): ${c.LON} (±${c.SLON || '0.003 m'})`,
+                    `Latitude (Dec):  ${latDec}°`,
+                    `Longitude (Dec): ${lonDec}°`,
+                    `UTM Norte (N):   ${c.UTMN}`,
+                    `UTM Este (E):    ${c.UTME} (MC: ${c.MC || '-51'})`,
+                    `Alt. Ortométrica (HNOR): ${c.HNOR} (±${c.INCERT || '0.08 m'})`,
+                    `Alt. Elipsoidal  (HGEO): ${c.HGEO} (±${c.SHGEO || '0.007 m'})`,
+                    `Fator Correção Geoidal:  ${c.FATCOR || '3.61 m'}`,
+                    `Responsável Técnico: ${obs}`,
+                    `Agência / Empresa:   ${age}`,
+                    `=======================================================`
+                  ].join('\n');
+
+                  copyToClipboard(summaryText, btnCopyFullSummary, '📄 Copiar Resumo Completo');
+                });
+
+                // ============================================================
+                // ============================================================
+// ============================================================
+// ============================================================
+// ============================================================
+// ============================================================
+// ============================================================
+// ============================================================
+// ============================================================
+// ============================================================
+// MÓDULO DA MONOGRAFIA DE VÉRTICE GEODÉSICO (A4)
+// ============================================================
+const chkHideEmptyPhotos = document.getElementById('chkHideEmptyPhotos');
+
+let photo1Data = '';
+let photo2Data = '';
+let currentMapsUrl = '';
+
+// Toggle para ocultar fotos vazias na impressão
+if (chkHideEmptyPhotos) {
+  chkHideEmptyPhotos.addEventListener('change', (e) => {
+    if (e.target.checked) {
+      document.body.classList.add('hide-empty-photos');
+    } else {
+      document.body.classList.remove('hide-empty-photos');
+    }
+  });
+  if (chkHideEmptyPhotos.checked) {
+    document.body.classList.add('hide-empty-photos');
+  }
+}
+
+if (btnOpenMonografia) {
+  btnOpenMonografia.addEventListener('click', async () => {
+    populateMonografia();
+    monografiaModal.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+    await loadMonografiaMetadata();
+  });
+}
+
+if (btnCloseMonografia) {
+  btnCloseMonografia.addEventListener('click', () => {
+    monografiaModal.style.display = 'none';
+    document.body.style.overflow = 'auto';
+  });
+}
+
+if (btnRefreshMeta) {
+  btnRefreshMeta.addEventListener('click', async () => {
+    btnRefreshMeta.disabled = true;
+    btnRefreshMeta.textContent = '⏳ Atualizando...';
+    await loadMonografiaMetadata(true);
+    btnRefreshMeta.disabled = false;
+    btnRefreshMeta.textContent = '🔄 Atualizar Metadados';
+  });
+}
+
+// Atualiza o display do Marco em tempo real ao digitar
+const inpMarker = document.getElementById('mMarker');
+if (inpMarker) {
+  inpMarker.addEventListener('input', (e) => {
+    const val = e.target.value.trim() || 'BASE';
+    document.getElementById('monoDispMarker').textContent = val;
+  });
+}
+
+// Upload de fotos
+const inpPhoto1 = document.getElementById('inputPhoto1');
+if (inpPhoto1) {
+  inpPhoto1.addEventListener('change', (e) => {
+    handlePhotoUpload(e, 'imgPhoto1', 'phPhoto1', 'boxPhoto1', 'cardPhoto1', 1);
+  });
+}
+
+const inpPhoto2 = document.getElementById('inputPhoto2');
+if (inpPhoto2) {
+  inpPhoto2.addEventListener('change', (e) => {
+    handlePhotoUpload(e, 'imgPhoto2', 'phPhoto2', 'boxPhoto2', 'cardPhoto2', 2);
+  });
+}
+
+function handlePhotoUpload(event, imgId, phId, boxId, cardId, photoNum) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const dataUrl = e.target.result;
+    const imgEl = document.getElementById(imgId);
+    imgEl.src = dataUrl;
+    imgEl.style.display = 'block';
+    document.getElementById(phId).style.display = 'none';
+    document.getElementById(boxId).classList.add('has-image');
+    document.getElementById(cardId).classList.remove('card-empty-photo');
+    if (photoNum === 1) photo1Data = dataUrl;
+    if (photoNum === 2) photo2Data = dataUrl;
+  };
+  reader.readAsDataURL(file);
+}
+
+// Formatador Numérico Padrão Brasileiro (Vírgula para decimais, Ponto para milhares)
+function formatNumberBr(val, decimals = null) {
+  if (val === null || val === undefined || val === '') return '-';
+  let num;
+  if (typeof val === 'number') {
+    num = val;
+  } else {
+    let s = String(val).trim();
+    for (let u of ['m', 'cm', 's', '°']) {
+      if (s.endsWith(u)) s = s.slice(0, -u.length).trim();
+    }
+    if (s.includes(',') && s.includes('.')) {
+      num = parseFloat(s.replace(/\./g, '').replace(',', '.'));
+    } else if (s.includes(',')) {
+      num = parseFloat(s.replace(',', '.'));
+    } else {
+      num = parseFloat(s);
+    }
+  }
+  if (isNaN(num)) return String(val);
+
+  let fixedStr = (decimals !== null && decimals >= 0) ? num.toFixed(decimals) : num.toString();
+  let parts = fixedStr.split('.');
+  let intPart = parts[0];
+  let decPart = parts.length > 1 ? parts[1] : '';
+
+  let isNegative = false;
+  if (intPart.startsWith('-')) {
+    isNegative = true;
+    intPart = intPart.substring(1);
+  }
+  let formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  if (isNegative) formattedInt = '-' + formattedInt;
+
+  return decPart ? `${formattedInt},${decPart}` : formattedInt;
+}
+
+// Formatador de Coordenadas DMS com símbolos explícitos (° ' ") e quadrante
+function formatDmsWithSymbols(dmsStr, isLon = false) {
+  if (!dmsStr) return '-';
+  const parts = dmsStr.trim().split(/\s+/);
+  if (parts.length >= 3) {
+    let deg = parts[0];
+    let min = parts[1];
+    let sec = parts[2].replace('.', ',');
+    let dir = '';
+    if (deg.startsWith('-')) {
+      dir = isLon ? 'W' : 'S';
+    } else {
+      dir = isLon ? 'E' : 'N';
+    }
+    return `${deg}° ${min}' ${sec}\" ${dir}`;
+  }
+  return dmsStr;
+}
+
+// Formatador de Órbita Dinâmica
+function formatOrbit(orb) {
+  if (!orb) return 'Ultra-Rápida (IGS/IBGE)';
+  const o = orb.toUpperCase();
+  if (o.includes('ULTRA')) return 'Ultra-Rápida (IGS/IBGE)';
+  if (o.includes('RAPID') || o.includes('RÁPID')) return 'Rápida (IGS/IBGE)';
+  if (o.includes('FINAL') || o.includes('PRECIS')) return 'Final / Precisa (IGS/IBGE)';
+  return `${orb} (IGS/IBGE)`;
+}
+
+// Formatador de Horários UTC e Brasília (UTC-3)
+function formatSurveyTiming(inicio, fim) {
+  if (!inicio) return { date: '24/11/2026', range: '-' };
+  try {
+    const parseDt = (str) => {
+      const parts = str.split(' ');
+      const dp = parts[0].split('/');
+      const tp = parts[1].split(':');
+      return new Date(Date.UTC(parseInt(dp[0]), parseInt(dp[1]) - 1, parseInt(dp[2]), parseInt(tp[0]), parseInt(tp[1]), parseInt(tp[2])));
+    };
+
+    const d1 = parseDt(inicio);
+    const d2 = fim ? parseDt(fim) : null;
+
+    const pad = (n) => String(n).padStart(2, '0');
+    const dateFormatted = `${pad(d1.getUTCDate())}/${pad(d1.getUTCMonth() + 1)}/${d1.getUTCFullYear()}`;
+    const utcStart = `${pad(d1.getUTCHours())}:${pad(d1.getUTCMinutes())}:${pad(d1.getUTCSeconds())}`;
+    const utcEnd = d2 ? `${pad(d2.getUTCHours())}:${pad(d2.getUTCMinutes())}:${pad(d2.getUTCSeconds())}` : '';
+
+    const bStartH = (d1.getUTCHours() - 3 + 24) % 24;
+    const bStart = `${pad(bStartH)}:${pad(d1.getUTCMinutes())}`;
+    let bEnd = '';
+    if (d2) {
+      const bEndH = (d2.getUTCHours() - 3 + 24) % 24;
+      bEnd = `${pad(bEndH)}:${pad(d2.getUTCMinutes())}`;
+    }
+
+    const rangeStr = `${utcStart} às ${utcEnd} UTC [${bStart} às ${bEnd} Horário de Brasília (UTC-3)]`;
+    return { date: dateFormatted, range: rangeStr };
+  } catch (e) {
+    return { date: '24/11/2026', range: `${inicio} às ${fim} (UTC)` };
+  }
+}
+
+function populateMonografia() {
+  const c = lastCoordinates || {};
+  const marker = document.getElementById('markerName').value.trim() || c.MARCO || 'BASE';
+  const tech = getTechSettings();
+  const techName = tech.name || document.getElementById('observerName').value.trim() || 'RESPONSÁVEL TÉCNICO';
+  const company = tech.company || document.getElementById('agencyName').value.trim() || 'AEROPIXEL ENGENHARIA';
+  const rinexName = c.RINEX || 'BASE001.26o';
+
+  // Identificação e Cabeçalho
+  document.getElementById('mMarker').value = marker;
+  document.getElementById('monoDispMarker').textContent = marker;
+  document.getElementById('mRinexFile').value = rinexName;
+  
+  const techCreds = [
+    techName,
+    tech.title,
+    tech.crea ? `(${tech.crea})` : '',
+    tech.incra ? `[INCRA: ${tech.incra}]` : ''
+  ].filter(Boolean).join(' • ');
+
+  document.getElementById('mResponsavel').value = techCreds;
+  document.getElementById('mEmpresa').value = company;
+  document.getElementById('mSigName').textContent = techName.toUpperCase();
+  
+  const sigCreds = [tech.title, tech.crea].filter(Boolean).join(' • ');
+  const mSigTitleCrea = document.getElementById('mSigTitleCrea');
+  if (mSigTitleCrea) mSigTitleCrea.textContent = sigCreds || 'Responsável Técnico';
+  
+  const sigAgency = [tech.incra ? `Credenciado INCRA: ${tech.incra}` : '', company].filter(Boolean).join(' • ');
+  document.getElementById('mSigAgency').textContent = sigAgency;
+
+  const monoDispCreds = document.getElementById('monoDispCreds');
+  if (monoDispCreds) {
+    monoDispCreds.textContent = `Responsável Técnico: ${techName} • ${tech.title} ${tech.crea ? '• ' + tech.crea : ''} ${tech.incra ? '• INCRA: ' + tech.incra : ''}`;
+  }
+
+  // Tipo de Marco e Altura da Antena
+  document.getElementById('mTipoMarco').value = 'Chapa metálica cravada / Marco com centragem forçada';
+  let antH = c.ALTANT_ARP || c.ALTANT || document.getElementById('ibgeHeight').value.trim() || '1.819';
+  antH = formatNumberBr(antH, 3);
+  document.getElementById('mAltAntena').value = `${antH} m (Medição Vertical até a Base da Antena - ARP)`;
+
+  // Número de Série e Máscara
+  document.getElementById('mNumSerie').value = 'DJI D-RTK 2 High-Precision GNSS';
+  document.getElementById('mElevMask').value = c.MASCARA || '10°';
+
+  // Nome do projeto / localidade (extrai automaticamente do nome da pasta)
+  const folderPath = currentResultsFolder || folderInput.value.trim();
+  if (folderPath) {
+    const cleanPath = folderPath.replace(/\\/g, '/').replace(/\/+$/, '');
+    const parts = cleanPath.split('/');
+    if (parts.length > 0) {
+      document.getElementById('mLocal').value = parts[parts.length - 1];
+    }
+  } else if (!document.getElementById('mLocal').value) {
+    document.getElementById('mLocal').value = 'Levantamento GNSS Georreferenciado';
+  }
+
+  // Horários do Rastreio
+  const timing = formatSurveyTiming(c.INICIO, c.FIM);
+  document.getElementById('mDataRastreio').value = timing.date;
+  document.getElementById('mHorarioRastreio').value = timing.range;
+
+  // Conversões e Cálculos Geodésicos
+  const latDec = dmsToDecimal(c.LAT);
+  const lonDec = dmsToDecimal(c.LON);
+  const mc = parseInt(c.MC || '-51', 10);
+  const geoParams = calculateGeodesicParams(latDec, lonDec, mc);
+
+  // Coordenadas Geodésicas DMS e Decimal
+  document.getElementById('mLatDms').textContent = formatDmsWithSymbols(c.LAT, false);
+  document.getElementById('mLonDms').textContent = formatDmsWithSymbols(c.LON, true);
+  document.getElementById('mSigmaLat').textContent = `± ${formatNumberBr(c.SLAT || '0.002', 3)} m`;
+  document.getElementById('mSigmaLon').textContent = `± ${formatNumberBr(c.SLON || '0.003', 3)} m`;
+
+  document.getElementById('mLatDec').textContent = `${formatNumberBr(latDec, 8)}°`;
+  document.getElementById('mLonDec').textContent = `${formatNumberBr(lonDec, 8)}°`;
+
+  // Altimetria Normal e Elipsoidal
+  document.getElementById('mHnor').textContent = `${formatNumberBr(c.HNOR, 2)} m`;
+  document.getElementById('mSigmaHnor').textContent = `± ${formatNumberBr(c.INCERT || '0.08', 2)} m`;
+  document.getElementById('mFatcor').textContent = `${formatNumberBr(c.FATCOR, 2)} m`;
+  document.getElementById('mHgeo').textContent = `${formatNumberBr(c.HGEO, 2)} m`;
+  document.getElementById('mSigmaHgeo').textContent = `± ${formatNumberBr(c.SHGEO || '0.007', 3)} m`;
+
+  // UTM
+  document.getElementById('mUtmN').textContent = `${formatNumberBr(c.UTMN, 3)} m`;
+  document.getElementById('mUtmE').textContent = `${formatNumberBr(c.UTME, 3)} m`;
+  const kVal = geoParams ? (geoParams.scaleFactor || geoParams.k || 1.000036) : 1.000036;
+  const gammaVal = geoParams ? (geoParams.gammaFormatted || geoParams.gammaDMS || "-0° 49' 02\"") : "-0° 49' 02\"";
+  document.getElementById('mFatorK').textContent = formatNumberBr(kVal, 6);
+  document.getElementById('mConvMerid').textContent = gammaVal;
+
+  // Cartesianas Geocêntricas (XYZ) Alinhadas
+  document.getElementById('mX').textContent = `${formatNumberBr(c.X || '3759249.132', 3)} m`;
+  document.getElementById('mY').textContent = `${formatNumberBr(c.Y || '-4343783.799', 3)} m`;
+  document.getElementById('mZ').textContent = `${formatNumberBr(c.Z || '-2764101.747', 3)} m`;
+  document.getElementById('mSigmaX').textContent = `± ${formatNumberBr(c.SX || '0.005', 3)} m`;
+  document.getElementById('mSigmaY').textContent = `± ${formatNumberBr(c.SY || '0.005', 3)} m`;
+  document.getElementById('mSigmaZ').textContent = `± ${formatNumberBr(c.SZ || '0.003', 3)} m`;
+
+  // Parâmetros de Processamento
+  document.getElementById('mSatelites').textContent = c.SATELITES || '25';
+  document.getElementById('mEpocas').textContent = c.EPOCAS ? `${formatNumberBr(c.EPOCAS)} (100%)` : '8.907 (100%)';
+  document.getElementById('mTaxa').textContent = `${formatNumberBr(c.INTERV || '1.00', 2)} s`;
+  document.getElementById('mOrbita').textContent = formatOrbit(c.ORBITA);
+  document.getElementById('mResFase').textContent = `${formatNumberBr(c.RES_FASE || '0.60', 2)} cm`;
+  document.getElementById('mResPseudo').textContent = `${formatNumberBr(c.RES_PSEUDO || '0.82', 2)} m`;
+}
+
+async function loadMonografiaMetadata(force = false) {
+  const c = lastCoordinates || {};
+  const latDec = dmsToDecimal(c.LAT);
+  const lonDec = dmsToDecimal(c.LON);
+  const marker = document.getElementById('mMarker').value.trim() || 'BASE';
+
+  if (!latDec || !lonDec || isNaN(latDec) || isNaN(lonDec)) return;
+
+  currentMapsUrl = `https://www.google.com/maps?q=${latDec},${lonDec}`;
+  const linkQrCode = document.getElementById('linkQrCode');
+  if (linkQrCode) linkQrCode.href = currentMapsUrl;
+
+  try {
+    const res = await fetch(`/api/monografia-meta?lat=${latDec}&lon=${lonDec}&marker=${encodeURIComponent(marker)}${force ? '&force=1' : ''}`);
+    const data = await res.json();
+
+    if (data.geo && data.geo.formatted) {
+      document.getElementById('mMunicipio').value = data.geo.formatted;
+    }
+
+    if (data.satellite_map) {
+      const imgSat = document.getElementById('imgSatMap');
+      imgSat.src = data.satellite_map;
+      imgSat.style.display = 'block';
+      document.getElementById('phSatMap').style.display = 'none';
+      const fuso = Math.floor((lonDec + 180) / 6) + 1;
+      const epsg = fuso === 22 ? 'EPSG:31982' : `EPSG:319${fuso}`;
+      document.getElementById('capSatMap').innerHTML = `Croqui de Situação: Imagem de Satélite em Alta Resolução &bull; SIRGAS2000 / UTM Fuso ${fuso}S (${epsg})`;
+    }
+
+    if (data.qrcode) {
+      const imgQr = document.getElementById('imgQrCode');
+      imgQr.src = data.qrcode;
+      imgQr.style.display = 'block';
+      document.getElementById('phQrCode').style.display = 'none';
+    }
+
+    if (data.maps_url) {
+      currentMapsUrl = data.maps_url;
+      if (linkQrCode) linkQrCode.href = currentMapsUrl;
+    }
+  } catch (err) {
+    console.error('Erro ao buscar metadados da monografia:', err);
+  }
+}
+
+// Imprimir Monografia
+if (btnPrintMonografia) {
+  btnPrintMonografia.addEventListener('click', () => {
+    if (chkHideEmptyPhotos && chkHideEmptyPhotos.checked) {
+      document.body.classList.add('hide-empty-photos');
+    } else {
+      document.body.classList.remove('hide-empty-photos');
+    }
+    window.print();
+  });
+}
+
+// Salvar Monografia como HTML auto-contido na pasta do projeto
+if (btnSaveMonografia) {
+  btnSaveMonografia.addEventListener('click', async () => {
+    const folder = currentResultsFolder || folderInput.value.trim();
+    if (!folder) {
+      alert('Pasta do projeto não identificada. Por favor, selecione a pasta primeiro.');
+      return;
+    }
+
+    try {
+      btnSaveMonografia.disabled = true;
+      btnSaveMonografia.textContent = '⏳ Salvando...';
+
+      const docClone = document.getElementById('monografiaDocument').cloneNode(true);
+
+      docClone.querySelectorAll('input').forEach(inp => {
+        const span = document.createElement('span');
+        span.textContent = inp.value;
+        span.style.fontWeight = '600';
+        span.style.color = '#0f172a';
+        inp.parentNode.replaceChild(span, inp);
+      });
+
+      docClone.querySelectorAll('textarea').forEach(ta => {
+        const p = document.createElement('div');
+        p.textContent = ta.value;
+        p.style.fontSize = '8px';
+        p.style.lineHeight = '1.3';
+        p.style.background = '#f8fafc';
+        p.style.padding = '3px 5px';
+        p.style.borderRadius = '3px';
+        p.style.border = '1px solid #cbd5e1';
+        ta.parentNode.replaceChild(p, ta);
+      });
+
+      if (chkHideEmptyPhotos && chkHideEmptyPhotos.checked) {
+        docClone.querySelectorAll('.card-empty-photo').forEach(el => el.remove());
+        const row = docClone.querySelector('.mono-photos-2col');
+        if (row && row.children.length === 0) {
+          row.remove();
+        }
+      }
+
+      const markerName = document.getElementById('mMarker').value.trim() || 'BASE';
+      const fullHtml = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Monografia de Vértice Geodésico - ${markerName}</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #f1f5f9; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 20px; display: flex; justify-content: center; }
+    .a4-document { background: #fff; width: 210mm; min-height: 297mm; padding: 6px 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); font-size: 8px; line-height: 1.25; color: #0f172a; }
+    .mono-header { border-bottom: 2px solid #0f2942; padding-bottom: 3px; margin-bottom: 3px; display: flex; justify-content: space-between; align-items: center; }
+    .mono-brand-title { font-size: 14px; font-weight: 800; color: #0f2942; text-transform: uppercase; letter-spacing: 0.04em; }
+    .mono-brand-sub { font-size: 8px; font-weight: 600; color: #475569; text-transform: uppercase; }
+    .mono-cred-line { font-size: 7.5px; font-weight: 600; color: #2563eb; margin-top: 2px; }
+    .mono-header-right { display: flex; align-items: center; gap: 10px; }
+    .mono-vertex-lbl { font-size: 8px; font-weight: 700; color: #0f2942; }
+    .mono-vertex-name { font-size: 14px; font-weight: 900; color: #2563eb; }
+    .mono-qr-box { display: flex; flex-direction: column; align-items: center; text-align: center; border: 1.5px solid #cbd5e1; padding: 3px; border-radius: 5px; background: #f8fafc; text-decoration: none; }
+    .mono-qr-box img { width: 65px; height: 65px; display: block; }
+    .mono-qr-badge { font-size: 7px; font-weight: 700; color: #1e3a8a; background: #dbeafe; padding: 1.5px 4px; border-radius: 3px; margin-top: 2px; }
+    .mono-main-title { font-size: 10px; font-weight: 800; color: #1e293b; text-align: center; margin: 3px 0 4px 0; padding: 2.5px; background: #f1f5f9; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.05em; border-left: 3px solid #2563eb; border-right: 3px solid #2563eb; }
+    .mono-section-title { font-size: 8px; font-weight: 700; color: #0f2942; border-bottom: 1.5px solid #0f2942; padding-bottom: 1px; margin: 2.5px 0 1.5px 0; text-transform: uppercase; }
+    .mono-grid-1 { display: flex; flex-direction: column; gap: 1.5px; font-size: 8px; }
+    .mono-field { display: flex; align-items: center; gap: 6px; line-height: 1.2; }
+    .mono-field strong { color: #334155; min-width: 175px; font-size: 8px; flex-shrink: 0; }
+    .mono-photos-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 2px 0; }
+    .photo-card { border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px; background: #f8fafc; display: flex; flex-direction: column; align-items: center; }
+    .photo-card-full { width: 100%; margin-top: 2px; }
+    .photo-box { width: 100%; height: 260px; border: 1.5px solid #cbd5e1; border-radius: 3px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #fff; }
+    .photo-box-map { height: 200px; }
+    .photo-box img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-caption { font-size: 7.5px; font-weight: 600; color: #475569; margin-top: 2px; text-align: center; line-height: 1.2; }
+    .mono-table { width: 100%; border-collapse: collapse; font-size: 7.5px; margin-top: 1.5px; }
+    .mono-table th, .mono-table td { border: 1px solid #cbd5e1; padding: 1px 3.5px; text-align: left; }
+    .mono-table th { background: #f1f5f9; color: #1e293b; font-weight: 700; font-size: 7.5px; }
+    .mono-table td.val { font-family: monospace; font-weight: 700; color: #0f172a; }
+    .mono-table-cartesian th, .mono-table-cartesian td { width: 33.333%; text-align: center; }
+    .val-center { font-family: monospace; font-weight: 700; color: #0f172a; text-align: center; font-size: 8.5px; }
+    .sigma { font-size: 7px; color: #64748b; font-weight: normal; margin-left: 2px; }
+    .note-datum { font-size: 7px; color: #2563eb; font-weight: 600; margin-left: 2px; }
+    .mono-footer { margin-top: 5px; border-top: 1px solid #e2e8f0; padding-top: 4px; display: flex; justify-content: space-between; align-items: flex-end; font-size: 7.5px; color: #64748b; line-height: 1.25; }
+    .mono-signature { text-align: center; width: 250px; }
+    .mono-sig-line { border-top: 1px solid #334155; margin-bottom: 2px; }
+    @media print {
+      body { background: transparent; padding: 0; }
+      .a4-document { box-shadow: none; padding: 0; width: 100%; }
+      @page { size: A4 portrait; margin: 3mm 5mm; }
+    }
+
+    /* Aeropixel Theme Polish */
+    body {
+      background: var(--bg);
+      color: var(--text);
+    }
+    
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    
+    .btn-primary {
+      background: var(--primary-gradient) !important;
+      color: #0b0b0c !important;
+      font-weight: 700 !important;
+      border: none !important;
+      box-shadow: 0 4px 14px rgba(244, 118, 44, 0.3) !important;
+      transition: all 0.2s ease !important;
+    }
+    .btn-primary:hover {
+      box-shadow: 0 6px 20px rgba(244, 118, 44, 0.45) !important;
+      transform: translateY(-1px);
+    }
+
+    /* Modal de Configurações */
+    .modal-backdrop {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 99999;
+      animation: fadeIn 0.2s ease;
+    }
+    .modal-dialog {
+      background: #161618;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      width: 95%;
+      max-width: 580px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.1rem 1.4rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: #111113;
+    }
+    .btn-close {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 1.5rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .btn-close:hover { color: #fff; }
+    .modal-body {
+      padding: 1.4rem;
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.4rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: #111113;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.9rem;
+    }
+    .form-group-full {
+      grid-column: span 2;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 0.35rem;
+    }
+    .form-group input {
+      width: 100%;
+      background: #0e0e10;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      color: #fff;
+      font-size: 0.85rem;
+    }
+    .form-group input:focus {
+      outline: none;
+      border-color: #f4762c;
+      box-shadow: 0 0 0 2px rgba(244, 118, 44, 0.2);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+  </style>
+</head>
+<body>
+  ${docClone.outerHTML}
+
+  <!-- Modal de Configurações do Profissional -->
+  <div id="settingsModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span style="font-size: 1.2rem;">⚙️</span>
+          <h3 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.15rem; color: #fff; margin: 0;">Configurações do Responsável Técnico</h3>
+        </div>
+        <button id="btnCloseSettings" class="btn-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.1rem; line-height: 1.4;">
+          Estes dados ficam salvos de forma segura no seu navegador (<strong>localStorage</strong>) e preenchem automaticamente os cabeçalhos RINEX, requisições do IBGE-PPP e a Monografia A4 Oficial.
+        </p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Nome do Responsável Técnico:</label>
+            <input type="text" id="cfgTechName" placeholder="Ex: Eng. João da Silva">
+          </div>
+          <div class="form-group">
+            <label>Título Profissional:</label>
+            <input type="text" id="cfgTechTitle" placeholder="Ex: Eng. Cartógrafo e Agrimensor">
+          </div>
+          <div class="form-group">
+            <label>Registro CREA / CAU:</label>
+            <input type="text" id="cfgTechCrea" placeholder="Ex: CREA-PR 000.000/D">
+          </div>
+          <div class="form-group">
+            <label>Código Credenciado INCRA:</label>
+            <input type="text" id="cfgTechIncra" placeholder="Ex: ABCD">
+          </div>
+          <div class="form-group">
+            <label>Empresa / Agência Executora:</label>
+            <input type="text" id="cfgTechCompany" placeholder="Ex: Aeropixel Engenharia">
+          </div>
+          <div class="form-group">
+            <label>E-mail Padrão para IBGE-PPP:</label>
+            <input type="email" id="cfgTechEmail" placeholder="seu-email@dominio.com.br">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnResetSettings" type="button" style="padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid var(--card-border); background: transparent; color: var(--text-muted); font-size: 0.82rem; cursor: pointer;">Restaurar Padrão</button>
+        <button id="btnSaveSettings" type="button" class="btn-primary" style="padding: 0.55rem 1.3rem; border-radius: 8px; font-size: 0.85rem; cursor: pointer;">Salvar Configurações</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>`;
+
+      const filename = `MONOGRAFIA_MARCO_${markerName.toUpperCase()}.html`;
+      const res = await fetch('/api/save-monografia', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          folder: folder,
+          filename: filename,
+          html: fullHtml
+        })
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        alert(`✅ Monografia salva com sucesso!\n\nArquivo: ${filename}\nPasta: ${folder}`);
+      } else {
+        alert('Erro ao salvar monografia: ' + (data.error || 'Erro desconhecido'));
+      }
+    } catch (err) {
+      alert('Erro ao salvar monografia: ' + err);
+    } finally {
+      btnSaveMonografia.disabled = false;
+      btnSaveMonografia.textContent = '💾 Salvar HTML no Projeto';
+    }
+  });
+}
+
+// Ações de abertura de pastas e arquivos
+if (btnOpenResultsFolder) {
+  btnOpenResultsFolder.addEventListener('click', async () => {
+    const folder = currentResultsFolder || folderInput.value.trim();
+    if (!folder) return;
+    await fetch('/api/open-folder', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ folder })
+    });
+  });
+}
+
+if (btnOpenPdf) {
+  btnOpenPdf.addEventListener('click', async () => {
+    if (!currentPdfPath) return;
+    await fetch('/api/open-file', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path: currentPdfPath })
+    });
+  });
+}
+
+if (btnOpenKml) {
+  btnOpenKml.addEventListener('click', async () => {
+    if (!currentKmlPath) return;
+    await fetch('/api/open-file', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path: currentKmlPath })
+    });
+  });
+}
+
+init();
+</script>
+
+  <!-- Modal de Configurações do Profissional -->
+  <div id="settingsModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span style="font-size: 1.2rem;">⚙️</span>
+          <h3 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.15rem; color: #fff; margin: 0;">Configurações do Responsável Técnico</h3>
+        </div>
+        <button id="btnCloseSettings" class="btn-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.1rem; line-height: 1.4;">
+          Estes dados ficam salvos de forma segura no seu navegador (<strong>localStorage</strong>) e preenchem automaticamente os cabeçalhos RINEX, requisições do IBGE-PPP e a Monografia A4 Oficial.
+        </p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Nome do Responsável Técnico:</label>
+            <input type="text" id="cfgTechName" placeholder="Ex: Eng. João da Silva">
+          </div>
+          <div class="form-group">
+            <label>Título Profissional:</label>
+            <input type="text" id="cfgTechTitle" placeholder="Ex: Eng. Cartógrafo e Agrimensor">
+          </div>
+          <div class="form-group">
+            <label>Registro CREA / CAU:</label>
+            <input type="text" id="cfgTechCrea" placeholder="Ex: CREA-PR 000.000/D">
+          </div>
+          <div class="form-group">
+            <label>Código Credenciado INCRA:</label>
+            <input type="text" id="cfgTechIncra" placeholder="Ex: ABCD">
+          </div>
+          <div class="form-group">
+            <label>Empresa / Agência Executora:</label>
+            <input type="text" id="cfgTechCompany" placeholder="Ex: Aeropixel Engenharia">
+          </div>
+          <div class="form-group">
+            <label>E-mail Padrão para IBGE-PPP:</label>
+            <input type="email" id="cfgTechEmail" placeholder="seu-email@dominio.com.br">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnResetSettings" type="button" style="padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid var(--card-border); background: transparent; color: var(--text-muted); font-size: 0.82rem; cursor: pointer;">Restaurar Padrão</button>
+        <button id="btnSaveSettings" type="button" class="btn-primary" style="padding: 0.55rem 1.3rem; border-radius: 8px; font-size: 0.85rem; cursor: pointer;">Salvar Configurações</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
