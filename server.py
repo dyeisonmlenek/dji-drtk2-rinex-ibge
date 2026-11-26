@@ -190,7 +190,7 @@ def scan_dji_folder(folder_path):
         "existing_results": existing_results
     }
 
-def convert_rtcm(folder_path, convbin_path, marker_name="BASE", marker_no="0001", observer="RESPONSÁVEL TÉCNICO", agency="AEROPIXEL ENGENHARIA", force_source=None):
+def convert_rtcm(folder_path, convbin_path, marker_name="BASE", marker_no="0001", observer="RESPONSÁVEL TÉCNICO", agency="EMPRESA DE ENGENHARIA", force_source=None):
     if not convbin_path or not os.path.isfile(convbin_path):
         raise FileNotFoundError(f"Executável convbin não encontrado em: {convbin_path}")
 
@@ -647,7 +647,7 @@ class RequestHandler(BaseHTTPRequestHandler):
             marker_name = body.get("marker_name", "BASE").strip() or "BASE"
             marker_no = body.get("marker_no", "0001").strip() or "0001"
             observer = body.get("observer", "RESPONSÁVEL TÉCNICO").strip() or "RESPONSÁVEL TÉCNICO"
-            agency = body.get("agency", "AEROPIXEL ENGENHARIA").strip() or "AEROPIXEL ENGENHARIA"
+            agency = body.get("agency", "EMPRESA DE ENGENHARIA").strip() or "EMPRESA DE ENGENHARIA"
             force_source = body.get("force_source")
 
             if not folder or not os.path.isdir(folder):

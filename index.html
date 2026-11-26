@@ -1233,7 +1233,7 @@
         </div>
         <div class="option-item">
           <label>Agência:</label>
-          <input type="text" id="agencyName" value="AEROPIXEL ENGENHARIA">
+          <input type="text" id="agencyName" value="" placeholder="Ex: Empresa / Agência Técnica">
         </div>
       </div>
 
@@ -1374,7 +1374,7 @@
           <div>
             <div class="mono-brand-title">AEROPIXEL ENGENHARIA</div>
             <div class="mono-brand-sub">Topografia &bull; Geodésia &bull; Mapeamento Aéreo e Geotecnologias</div>
-            <div class="mono-cred-line" id="monoDispCreds">Responsável Técnico: Dyeison Cesar Mlenek &bull; Eng. Cartógrafo e Agrimensor &bull; CREA 000.000/D &bull; INCRA: XXXX</div>
+            <div class="mono-cred-line" id="monoDispCreds">Responsável Técnico: Responsável Técnico &bull; Engenheiro(a) Agrimensor(a) &bull; CREA 000.000/D &bull; INCRA: XXXX</div>
           </div>
           <div class="mono-header-right">
             <div class="mono-vertex-badge-box">
@@ -1441,7 +1441,7 @@
           </div>
           <div class="mono-field">
             <strong>Agência Executora:</strong>
-            <input type="text" id="mEmpresa" value="AEROPIXEL ENGENHARIA">
+            <input type="text" id="mEmpresa" value="" placeholder="Ex: Empresa / Agência Técnica">
           </div>
         </div>
 
@@ -1609,7 +1609,7 @@
           <div class="mono-signature">
             <div class="mono-sig-line"></div>
             <strong id="mSigName" style="font-size: 9px; color: #0f172a; text-transform: uppercase;">RESPONSÁVEL TÉCNICO</strong><br>
-            <span id="mSigTitleCrea" style="font-size: 7.5px; color: #334155; font-weight: 600;">Engenheiro Cartógrafo e Agrimensor &bull; CREA 000.000/D</span><br>
+            <span id="mSigTitleCrea" style="font-size: 7.5px; color: #334155; font-weight: 600;">Engenheiro(a) Agrimensor(a) &bull; CREA 000.000/D</span><br>
             <span id="mSigAgency" style="font-size: 7px; color: #64748b;">Credenciado INCRA: XXXX &bull; AEROPIXEL ENGENHARIA</span>
           </div>
         </div>
@@ -1625,10 +1625,10 @@
   function getTechSettings() {
     return {
       name: localStorage.getItem('tech_name') || '',
-      title: localStorage.getItem('tech_title') || 'Engenheiro(a) Cartógrafo(a) e Agrimensor(a)',
+      title: localStorage.getItem('tech_title') || 'Engenheiro(a) Agrimensor(a)',
       crea: localStorage.getItem('tech_crea') || '',
       incra: localStorage.getItem('tech_incra') || '',
-      company: localStorage.getItem('tech_company') || 'AEROPIXEL ENGENHARIA',
+      company: localStorage.getItem('tech_company') || 'EMPRESA DE ENGENHARIA',
       email: localStorage.getItem('tech_email') || ''
     };
   }
@@ -1646,11 +1646,11 @@
   function applyTechSettingsToUI() {
     const s = getTechSettings();
     const obsEl = document.getElementById('observerName');
-    if (obsEl && s.name && (!obsEl.value || obsEl.value === 'DYEISON C MLENEK' || obsEl.value === 'RESPONSÁVEL TÉCNICO')) {
+    if (obsEl && s.name && (!obsEl.value || obsEl.value === 'RESPONSÁVEL TÉCNICO' || obsEl.value === 'RESPONSÁVEL TÉCNICO')) {
       obsEl.value = s.name.toUpperCase();
     }
     const ageEl = document.getElementById('agencyName');
-    if (ageEl && s.company && (!ageEl.value || ageEl.value === 'AEROPIXEL ENGENHARIA')) {
+    if (ageEl && s.company && (!ageEl.value || ageEl.value === 'EMPRESA DE ENGENHARIA')) {
       ageEl.value = s.company.toUpperCase();
     }
     const emailEl = document.getElementById('ibgeEmail');
@@ -2014,8 +2014,8 @@
                       convbin_path: convbinInput.value.trim(),
                       marker_name: document.getElementById('markerName').value.trim() || 'BASE',
                       marker_no: document.getElementById('markerNo').value.trim() || '0001',
-                      observer: document.getElementById('observerName').value.trim() || 'DYEISON C MLENEK',
-                      agency: document.getElementById('agencyName').value.trim() || 'AEROPIXEL ENGENHARIA',
+                      observer: document.getElementById('observerName').value.trim() || 'RESPONSÁVEL TÉCNICO',
+                      agency: document.getElementById('agencyName').value.trim() || 'EMPRESA DE ENGENHARIA',
                       force_source: chosenSource
                     };
 
@@ -2064,8 +2064,8 @@
                       convbin_path: convbinInput.value.trim(),
                       marker_name: document.getElementById('markerName').value.trim() || 'BASE',
                       marker_no: document.getElementById('markerNo').value.trim() || '0001',
-                      observer: document.getElementById('observerName').value.trim() || 'DYEISON C MLENEK',
-                      agency: document.getElementById('agencyName').value.trim() || 'AEROPIXEL ENGENHARIA',
+                      observer: document.getElementById('observerName').value.trim() || 'RESPONSÁVEL TÉCNICO',
+                      agency: document.getElementById('agencyName').value.trim() || 'EMPRESA DE ENGENHARIA',
                       force_source: chosenSource
                     };
 
@@ -2092,7 +2092,7 @@
                       antenna_type: document.getElementById('ibgeAntenna').value,
                       antenna_height: document.getElementById('ibgeHeight').value.trim() || '1.819',
                       alter_height: document.getElementById('ibgeAlterHeight').checked,
-                      email: document.getElementById('ibgeEmail').value.trim() || 'dyeison.mlenek@hotmail.com'
+                      email: document.getElementById('ibgeEmail').value.trim() || ''
                     };
 
                     const pppRes = await fetch('/api/process-ibge', {
@@ -2291,8 +2291,8 @@
                   const latDec = dmsToDecimal(c.LAT).toFixed(8);
                   const lonDec = dmsToDecimal(c.LON).toFixed(8);
                   const marker = document.getElementById('markerName').value.trim() || 'BASE';
-                  const obs = document.getElementById('observerName').value.trim() || 'DYEISON C MLENEK';
-                  const age = document.getElementById('agencyName').value.trim() || 'AEROPIXEL ENGENHARIA';
+                  const obs = document.getElementById('observerName').value.trim() || 'RESPONSÁVEL TÉCNICO';
+                  const age = document.getElementById('agencyName').value.trim() || 'EMPRESA DE ENGENHARIA';
 
                   const summaryText = [
                     `=======================================================`,
@@ -2522,7 +2522,7 @@ function populateMonografia() {
   const marker = document.getElementById('markerName').value.trim() || c.MARCO || 'BASE';
   const tech = getTechSettings();
   const techName = tech.name || document.getElementById('observerName').value.trim() || 'RESPONSÁVEL TÉCNICO';
-  const company = tech.company || document.getElementById('agencyName').value.trim() || 'AEROPIXEL ENGENHARIA';
+  const company = tech.company || document.getElementById('agencyName').value.trim() || 'EMPRESA DE ENGENHARIA';
   const rinexName = c.RINEX || 'BASE001.26o';
 
   // Identificação e Cabeçalho
@@ -2862,11 +2862,11 @@ init();
         <div class="form-grid">
           <div class="form-group">
             <label>Nome do Responsável Técnico:</label>
-            <input type="text" id="cfgTechName" placeholder="Ex: Dyeison Cesar Mlenek">
+            <input type="text" id="cfgTechName" placeholder="Ex: Eng. João da Silva">
           </div>
           <div class="form-group">
             <label>Título Profissional:</label>
-            <input type="text" id="cfgTechTitle" placeholder="Ex: Eng. Cartógrafo e Agrimensor">
+            <input type="text" id="cfgTechTitle" placeholder="Ex: Engenheiro(a) Agrimensor(a)">
           </div>
           <div class="form-group">
             <label>Registro CREA / CAU:</label>
@@ -2878,7 +2878,7 @@ init();
           </div>
           <div class="form-group">
             <label>Empresa / Agência Executora:</label>
-            <input type="text" id="cfgTechCompany" placeholder="Ex: Aeropixel Engenharia">
+            <input type="text" id="cfgTechCompany" placeholder="Ex: Empresa de Engenharia / Topografia">
           </div>
           <div class="form-group">
             <label>E-mail Padrão para IBGE-PPP:</label>
